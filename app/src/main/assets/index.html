@@ -1,0 +1,2275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LottoPulse — Pixel Edition</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --m3-bg: #f6f8fc;
+      --m3-card: #ffffff;
+      --m3-tonal: #edf2fa;
+      --m3-chip: #e8eef7;
+      --m3-primary: #0b57d0;
+      --m3-on-primary: #ffffff;
+      --m3-primary-container: #d3e3fd;
+      --m3-on-primary-container: #041e49;
+      --m3-nav-pill: #c2e7ff;
+      --m3-on-nav-pill: #001d35;
+      --m3-ink: #1f1f1f;
+      --m3-muted: #5f6368;
+      --m3-outline: #dfe3eb;
+      --m3-mint: #c4eed0;
+      --m3-on-mint: #0f5223;
+      --m3-hot: #ffdad6;
+      --m3-on-hot: #410002;
+      --m3-amber: #ffdf99;
+      --m3-on-amber: #261900;
+    }
+    html.pixel-dark {
+      --m3-bg: #111318;
+      --m3-card: #1c1f26;
+      --m3-tonal: #262932;
+      --m3-chip: #282c35;
+      --m3-primary: #a8c7fa;
+      --m3-on-primary: #062e6f;
+      --m3-primary-container: #1e3a5f;
+      --m3-on-primary-container: #d3e3fd;
+      --m3-nav-pill: #004a77;
+      --m3-on-nav-pill: #c2e7ff;
+      --m3-ink: #e3e3e3;
+      --m3-muted: #9aa0a6;
+      --m3-outline: #333742;
+      --m3-mint: #0f5223;
+      --m3-on-mint: #c4eed0;
+      --m3-hot: #5c1916;
+      --m3-on-hot: #ffdad6;
+      --m3-amber: #4f3d00;
+      --m3-on-amber: #ffdf99;
+    }
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Google Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--m3-bg);
+      color: var(--m3-ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .m3-card {
+      background-color: var(--m3-card);
+      border-radius: 28px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .m3-tonal {
+      background-color: var(--m3-tonal);
+      border-radius: 22px;
+    }
+    .m3-hero {
+      background-color: var(--m3-primary-container);
+      color: var(--m3-on-primary-container);
+      border-radius: 28px;
+    }
+    .m3-btn-primary {
+      background-color: var(--m3-primary);
+      color: var(--m3-on-primary);
+      border-radius: 9999px;
+      font-weight: 600;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .m3-btn-primary:active { transform: scale(0.98); }
+    .m3-btn-tonal {
+      background-color: var(--m3-tonal);
+      color: var(--m3-ink);
+      border-radius: 9999px;
+      font-weight: 500;
+      transition: opacity 0.15s ease;
+    }
+    .m3-input {
+      background-color: var(--m3-tonal);
+      color: var(--m3-ink);
+      border: 1px solid var(--m3-outline);
+      border-radius: 16px;
+    }
+
+    /* Clean Flat Material You Number Circles */
+    .lotto-ball {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      border-radius: 9999px;
+      user-select: none;
+      letter-spacing: -0.01em;
+    }
+    .ball-white {
+      background-color: var(--m3-tonal);
+      color: var(--m3-ink);
+    }
+    .m3-hero .ball-white {
+      background-color: rgba(255, 255, 255, 0.85);
+      color: #041e49;
+    }
+    html.pixel-dark .m3-hero .ball-white {
+      background-color: rgba(17, 19, 24, 0.75);
+      color: #e3e3e3;
+    }
+    .ball-red, .ball-gold, .ball-emerald, .ball-blue {
+      background-color: var(--m3-primary);
+      color: var(--m3-on-primary);
+    }
+    .ball-matched {
+      background-color: var(--m3-mint) !important;
+      color: var(--m3-on-mint) !important;
+      box-shadow: 0 0 0 2px var(--m3-on-mint);
+    }
+
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    .spin-active { animation: spinSlow 0.9s linear infinite; }
+  </style>
+</head>
+<body class="pb-28 antialiased">
+
+  <!-- Minimal Pixel Top App Bar -->
+  <header class="sticky top-0 z-30 backdrop-blur-md" style="background-color: color-mix(in srgb, var(--m3-bg) 88%, transparent);">
+    <div class="max-w-lg mx-auto px-4 pt-3.5 pb-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" id="syncDot"></span>
+        <h1 class="text-xl font-semibold tracking-tight truncate">LottoPulse</h1>
+        <span id="syncStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium m3-tonal truncate">
+          <span id="syncStatusText">Live</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="btnThemeToggle" type="button" onclick="togglePixelTheme()" title="Toggle light/dark mode" class="w-10 h-10 rounded-full flex items-center justify-center m3-btn-tonal">
+          <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+        <button id="btnSyncLive" type="button" onclick="syncAllLiveFeeds(true)" title="Sync live lottery data" class="h-10 px-3 rounded-full flex items-center gap-1.5 text-xs m3-btn-tonal">
+          <i id="syncIcon" data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span class="sr-only">Sync Live</span>
+        </button>
+        <button id="btnOpenCustomModal" type="button" onclick="openDataModal('custom')" title="Add lottery or import draws" class="h-10 px-3.5 rounded-full flex items-center gap-1 text-xs m3-btn-tonal">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span class="sr-only">Game / Import</span>
+        </button>
+      </div>
+    </div>
+    <p id="lastUpdatedSub" class="sr-only">Verified Dec 2026 Results</p>
+
+    <!-- Single-row Material 3 Filter Chips for Lotteries -->
+    <div class="max-w-lg mx-auto px-4 pb-2.5">
+      <div id="gameSelectorStrip" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+    </div>
+
+    <!-- Screen-reader / keyboard shortcut tab strip preserving full desktop labels -->
+    <nav class="sr-only" aria-label="Section Shortcuts">
+      <button type="button" onclick="switchTab('draws')" data-tab-btn="draws">Live Draws &amp; History</button>
+      <button type="button" onclick="switchTab('stats')" data-tab-btn="stats">Number Statistics</button>
+      <button type="button" onclick="switchTab('generate')" data-tab-btn="generate">Smart Generator</button>
+      <button type="button" onclick="switchTab('plays')" data-tab-btn="plays">My Plays <span id="desktopPlaysBadge">0</span></button>
+    </nav>
+  </header>
+
+  <!-- Centered Pixel Mobile Viewport -->
+  <main class="max-w-lg mx-auto px-4 pt-2 space-y-4">
+
+    <!-- ==================== TAB 1: DRAWS ==================== -->
+    <section id="tab-draws" class="space-y-4">
+      <!-- Clean Pixel Hero Tonal Card -->
+      <div id="heroGameCard" class="m3-hero p-6"></div>
+
+      <!-- Minimal Past Draws Card -->
+      <div class="m3-card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-semibold">Past draws</h2>
+            <span id="drawHistoryCountBadge" class="text-xs px-2.5 py-0.5 rounded-full m3-tonal" style="color: var(--m3-muted);"></span>
+          </div>
+          <button type="button" onclick="toggleDrawFilters()" class="px-3 py-1.5 rounded-full text-xs m3-btn-tonal flex items-center gap-1.5">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+            <span>Filter</span>
+          </button>
+        </div>
+        <p id="drawSourceCaption" class="text-[11px] hidden" style="color: var(--m3-muted);"></p>
+
+        <!-- Collapsible Search & Limit Bar (Hidden by default for clean UI) -->
+        <div id="drawFilterBar" class="hidden pt-1 pb-2 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <input id="drawSearchInput" type="text" oninput="handleDrawSearch(this.value)" placeholder="Search number or YYYY-MM..." class="flex-1 px-3.5 py-2 text-xs m3-input focus:outline-none" />
+            <button type="button" onclick="openDataModal('import')" class="px-3.5 py-2 rounded-full text-xs m3-btn-tonal shrink-0">Import Draws</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs mr-1" style="color: var(--m3-muted);">Show:</span>
+            <button type="button" onclick="setDrawLimit(10)" data-limit-btn="10" class="px-3 py-1 rounded-full text-xs font-medium transition">10</button>
+            <button type="button" onclick="setDrawLimit(25)" data-limit-btn="25" class="px-3 py-1 rounded-full text-xs font-medium transition">25</button>
+            <button type="button" onclick="setDrawLimit(999)" data-limit-btn="999" class="px-3 py-1 rounded-full text-xs font-medium transition">All</button>
+          </div>
+        </div>
+
+        <div id="drawsListContainer" class="divide-y" style="border-color: var(--m3-outline);"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: STATS ==================== -->
+    <section id="tab-stats" class="hidden space-y-4">
+      <!-- Clean Segmented Window Selector -->
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="statsGameTitle" class="text-base font-semibold truncate">Statistics</h2>
+        <div class="inline-flex rounded-full p-1 m3-tonal shrink-0">
+          <button type="button" onclick="setStatsWindow(15)" data-stats-win="15" class="px-3 py-1 rounded-full text-xs font-medium transition">Last 15</button>
+          <button type="button" onclick="setStatsWindow(50)" data-stats-win="50" class="px-3 py-1 rounded-full text-xs font-medium transition">Last 50</button>
+          <button type="button" onclick="setStatsWindow(999)" data-stats-win="999" class="px-3 py-1 rounded-full text-xs font-medium transition">All Loaded</button>
+        </div>
+      </div>
+
+      <!-- Clean 2x2 Tonal Summary Tiles -->
+      <div id="statsKpiGrid" class="grid grid-cols-2 gap-3"></div>
+
+      <!-- Unified Chart Card with Pill Switch -->
+      <div class="m3-card p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="inline-flex rounded-full p-1 m3-tonal">
+            <button type="button" id="btnChartFreq" onclick="switchChartView('freq')" class="px-3 py-1 rounded-full text-xs font-medium">Top numbers</button>
+            <button type="button" id="btnChartParity" onclick="switchChartView('parity')" class="px-3 py-1 rounded-full text-xs font-medium">Odd / Even</button>
+          </div>
+          <span id="expectedFreqBadge" class="text-[11px]" style="color: var(--m3-muted);"></span>
+        </div>
+
+        <div id="freqChartWrap" class="relative h-52 w-full">
+          <canvas id="freqChart"></canvas>
+        </div>
+
+        <div id="parityChartWrap" class="hidden space-y-2">
+          <div class="relative h-48 w-full">
+            <canvas id="parityChart"></canvas>
+          </div>
+          <div id="sumStatsFooter" class="pt-2 text-xs flex items-center justify-between" style="color: var(--m3-muted);"></div>
+        </div>
+      </div>
+
+      <!-- Clean Number Pool Grid -->
+      <div class="m3-card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold">Number pool</h3>
+          <div class="inline-flex rounded-full p-0.5 m3-tonal">
+            <button type="button" onclick="setHeatmapFilter('all')" data-heat-btn="all" class="px-3 py-1 rounded-full text-xs font-medium transition">All</button>
+            <button type="button" onclick="setHeatmapFilter('hot')" data-heat-btn="hot" class="px-3 py-1 rounded-full text-xs font-medium transition">Hot</button>
+            <button type="button" onclick="setHeatmapFilter('cold')" data-heat-btn="cold" class="px-3 py-1 rounded-full text-xs font-medium transition">Overdue</button>
+          </div>
+        </div>
+
+        <div id="ballInspectorBar" class="m3-tonal px-4 py-3 flex items-center justify-between gap-2 text-xs"></div>
+
+        <div id="mainHeatmapGrid" class="grid grid-cols-7 sm:grid-cols-9 gap-1.5"></div>
+
+        <div id="bonusHeatmapSection" class="pt-3 space-y-2">
+          <h4 id="bonusHeatmapTitle" class="text-xs font-medium" style="color: var(--m3-muted);">Bonus ball frequency</h4>
+          <div id="bonusHeatmapGrid" class="grid grid-cols-7 sm:grid-cols-9 gap-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: GENERATE ==================== -->
+    <section id="tab-generate" class="hidden space-y-4">
+      <div class="space-y-1">
+        <h2 id="genGameHeader" class="text-base font-semibold">Number generator</h2>
+        <p id="genRulesSub" class="text-xs" style="color: var(--m3-muted);"></p>
+      </div>
+
+      <!-- Clean Horizontal Pill Chips for Strategy -->
+      <div id="strategyCardsGrid" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+
+      <!-- Generated Lines Card Front-and-Center -->
+      <div class="m3-card p-5 space-y-4">
+        <div id="generatedLinesContainer" class="divide-y" style="border-color: var(--m3-outline);"></div>
+
+        <div class="flex items-center gap-2.5 pt-1">
+          <button type="button" onclick="generatePlays()" class="flex-1 py-3 px-5 text-sm m3-btn-primary flex items-center justify-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Generate Numbers</span>
+          </button>
+          <button type="button" onclick="saveAllGeneratedLines()" class="py-3 px-4 text-sm m3-btn-tonal font-semibold">
+            Play All
+          </button>
+        </div>
+      </div>
+
+      <!-- Quiet Collapsible Options Card -->
+      <div class="m3-card px-5 py-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <button type="button" onclick="toggleConstraintDrawer()" class="flex items-center gap-2 text-xs font-semibold">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            <span>Lock Lucky #s or Exclude Balls</span>
+            <span id="constraintSummaryPill" class="px-2 py-0.5 rounded-full text-[11px] m3-tonal" style="color: var(--m3-muted);">None</span>
+          </button>
+          <button type="button" onclick="toggleConstraintDrawer()" id="constraintToggleText" class="text-xs font-semibold" style="color: var(--m3-primary);">Customize</button>
+        </div>
+
+        <div id="constraintDrawer" class="hidden pt-3 space-y-3 border-t" style="border-color: var(--m3-outline);">
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-1.5">
+              <label for="genLineCount" class="text-xs" style="color: var(--m3-muted);">Lines</label>
+              <select id="genLineCount" onchange="setGenLineCount(this.value)" class="px-3 py-1.5 text-xs font-medium m3-input">
+                <option value="1">1 Line</option>
+                <option value="3" selected>3 Lines</option>
+                <option value="5">5 Lines</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label for="genTargetDate" class="text-xs" style="color: var(--m3-muted);">Draw</label>
+              <select id="genTargetDate" class="px-3 py-1.5 text-xs font-medium m3-input"></select>
+            </div>
+            <div id="genAddonControl" class="flex items-center gap-1.5"></div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setConstraintMode('lock')" id="modeLockBtn" class="px-3 py-1 rounded-full text-xs font-medium">Lock (Must Include)</button>
+              <button type="button" onclick="setConstraintMode('exclude')" id="modeExcludeBtn" class="px-3 py-1 rounded-full text-xs font-medium">Exclude (Skip)</button>
+            </div>
+            <button type="button" onclick="clearGeneratorConstraints()" class="text-xs font-medium" style="color: var(--m3-muted);">Reset Locks</button>
+          </div>
+
+          <div id="constraintBallsGrid" class="grid grid-cols-8 sm:grid-cols-10 gap-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: MY PLAYS ==================== -->
+    <section id="tab-plays" class="hidden space-y-4">
+      <!-- Clean Summary Card -->
+      <div class="m3-card p-5">
+        <div id="playsSummaryGrid" class="grid grid-cols-4 gap-2 text-center"></div>
+      </div>
+
+      <!-- Actions & Filter Chips -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" onclick="setPlaysFilter('all')" data-plays-filter="all" class="px-3 py-1.5 rounded-full text-xs font-medium shrink-0 transition">All Plays</button>
+          <button type="button" onclick="setPlaysFilter('game')" data-plays-filter="game" class="px-3 py-1.5 rounded-full text-xs font-medium shrink-0 transition">Selected Game</button>
+          <button type="button" onclick="setPlaysFilter('winners')" data-plays-filter="winners" class="px-3 py-1.5 rounded-full text-xs font-medium shrink-0 transition">Winners</button>
+          <button type="button" onclick="setPlaysFilter('pending')" data-plays-filter="pending" class="px-3 py-1.5 rounded-full text-xs font-medium shrink-0 transition">Pending</button>
+        </div>
+        <button type="button" onclick="openTicketModal()" class="px-4 py-2 text-xs m3-btn-primary shrink-0 flex items-center gap-1.5">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>Log Ticket</span>
+        </button>
+      </div>
+
+      <!-- Plays List -->
+      <div id="playsListContainer" class="space-y-3"></div>
+
+      <!-- Quiet Backup & Preview Footer -->
+      <div class="m3-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none" style="color: var(--m3-muted);">
+          <input id="chkPreviewLatest" type="checkbox" onchange="togglePreviewLatest(this.checked)" class="rounded" />
+          <span>Preview pending vs latest draw</span>
+        </label>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="exportPlaysJson()" class="px-3 py-1 rounded-full m3-btn-tonal text-xs">Export</button>
+          <label class="px-3 py-1 rounded-full m3-btn-tonal text-xs cursor-pointer">
+            Import
+            <input type="file" accept=".json" onchange="importPlaysJson(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Signature Google Pixel Material You Navigation Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 border-t backdrop-blur-lg" style="background-color: color-mix(in srgb, var(--m3-tonal) 92%, transparent); border-color: var(--m3-outline);" aria-label="Bottom Navigation">
+    <div class="grid grid-cols-4 max-w-lg mx-auto h-20 px-2">
+      <button type="button" onclick="switchTab('draws')" data-mob-tab="draws" class="flex flex-col items-center justify-center gap-1 group">
+        <span class="nav-pill w-16 h-8 rounded-full flex items-center justify-center transition-colors">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </span>
+        <span class="text-xs font-medium">Draws</span>
+      </button>
+      <button type="button" onclick="switchTab('stats')" data-mob-tab="stats" class="flex flex-col items-center justify-center gap-1 group">
+        <span class="nav-pill w-16 h-8 rounded-full flex items-center justify-center transition-colors">
+          <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+        </span>
+        <span class="text-xs font-medium">Stats</span>
+      </button>
+      <button type="button" onclick="switchTab('generate')" data-mob-tab="generate" class="flex flex-col items-center justify-center gap-1 group">
+        <span class="nav-pill w-16 h-8 rounded-full flex items-center justify-center transition-colors">
+          <i data-lucide="wand-2" class="w-5 h-5"></i>
+        </span>
+        <span class="text-xs font-medium">Generate</span>
+      </button>
+      <button type="button" onclick="switchTab('plays')" data-mob-tab="plays" class="relative flex flex-col items-center justify-center gap-1 group">
+        <span class="nav-pill w-16 h-8 rounded-full flex items-center justify-center transition-colors relative">
+          <i data-lucide="ticket" class="w-5 h-5"></i>
+          <span id="mobilePlaysBadge" class="hidden absolute -top-0.5 right-2 px-1.5 rounded-full text-[10px] font-bold" style="background-color: var(--m3-primary); color: var(--m3-on-primary);">0</span>
+        </span>
+        <span class="text-xs font-medium">My Plays</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL 1: LOG / CHECK TICKET (Pixel Bottom Sheet) ==================== -->
+  <div id="ticketModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="m3-card rounded-b-none sm:rounded-[28px] w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-semibold">Log ticket</h3>
+          <p id="ticketModalSubtitle" class="text-xs" style="color: var(--m3-muted);"></p>
+        </div>
+        <button type="button" onclick="closeTicketModal()" class="w-9 h-9 rounded-full flex items-center justify-center m3-btn-tonal">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="modalGameSelect" class="block text-xs font-medium mb-1" style="color: var(--m3-muted);">Game</label>
+          <select id="modalGameSelect" onchange="handleModalGameChange(this.value)" class="w-full px-3 py-2.5 text-xs font-medium m3-input"></select>
+        </div>
+        <div>
+          <label for="modalDrawDateSelect" class="block text-xs font-medium mb-1" style="color: var(--m3-muted);">Draw date</label>
+          <select id="modalDrawDateSelect" class="w-full px-3 py-2.5 text-xs font-medium m3-input"></select>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-1">
+        <span id="modalMainCounter" class="text-xs font-semibold">Select Main Numbers</span>
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="quickFillModalNumbers()" class="text-xs font-semibold" style="color: var(--m3-primary);">Quick Pick Fill</button>
+          <button type="button" onclick="clearModalNumbers()" class="text-xs font-medium" style="color: var(--m3-muted);">Clear</button>
+        </div>
+      </div>
+
+      <div id="modalMainGrid" class="grid grid-cols-8 sm:grid-cols-10 gap-1.5"></div>
+
+      <div id="modalBonusWrapper" class="space-y-2 pt-3 border-t" style="border-color: var(--m3-outline);">
+        <span id="modalBonusCounter" class="text-xs font-semibold">Select Bonus Ball</span>
+        <div id="modalBonusGrid" class="grid grid-cols-8 sm:grid-cols-10 gap-1.5"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t" style="border-color: var(--m3-outline);">
+        <div id="modalAddonContainer"></div>
+        <div>
+          <label for="modalTicketNote" class="block text-xs font-medium mb-1" style="color: var(--m3-muted);">Note (optional)</label>
+          <input id="modalTicketNote" type="text" placeholder="e.g., Office pool" class="w-full px-3 py-2 text-xs m3-input" />
+        </div>
+      </div>
+
+      <div id="modalValidationMsg" class="hidden text-xs font-medium rounded-2xl px-4 py-2.5" style="background-color: var(--m3-hot); color: var(--m3-on-hot);"></div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeTicketModal()" class="px-5 py-2.5 text-xs m3-btn-tonal">Cancel</button>
+        <button type="button" onclick="submitModalTicket()" class="px-6 py-2.5 text-xs m3-btn-primary">Save Ticket</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ADD CUSTOM GAME / IMPORT DRAWS ==================== -->
+  <div id="dataModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="m3-card rounded-b-none sm:rounded-[28px] w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="inline-flex rounded-full p-1 m3-tonal">
+          <button type="button" id="tabBtnCustomGame" onclick="switchDataModalTab('custom')" class="px-3.5 py-1.5 rounded-full text-xs font-medium">Add Custom Lottery</button>
+          <button type="button" id="tabBtnImportDraws" onclick="switchDataModalTab('import')" class="px-3.5 py-1.5 rounded-full text-xs font-medium">Import Draw History</button>
+        </div>
+        <button type="button" onclick="closeDataModal()" class="w-9 h-9 rounded-full flex items-center justify-center m3-btn-tonal">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="customGamePanel" class="space-y-3">
+        <p class="text-xs" style="color: var(--m3-muted);">Add any regional or international lottery with custom ball rules.</p>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-xs mb-1" style="color: var(--m3-muted);">Game name</label>
+            <input id="custName" type="text" placeholder="e.g., EuroMillions" class="w-full px-3.5 py-2 text-xs m3-input" />
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-xs mb-1" style="color: var(--m3-muted);">Est. jackpot</label>
+            <input id="custJackpot" type="text" placeholder="e.g., $45 Million" class="w-full px-3.5 py-2 text-xs m3-input" />
+          </div>
+          <div>
+            <label class="block text-xs mb-1" style="color: var(--m3-muted);">Main balls (3–7)</label>
+            <input id="custMainCount" type="number" min="3" max="7" value="5" class="w-full px-3.5 py-2 text-xs m3-input" />
+          </div>
+          <div>
+            <label class="block text-xs mb-1" style="color: var(--m3-muted);">Main max (10–99)</label>
+            <input id="custMainMax" type="number" min="10" max="99" value="50" class="w-full px-3.5 py-2 text-xs m3-input" />
+          </div>
+          <div>
+            <label class="block text-xs mb-1" style="color: var(--m3-muted);">Bonus max (0 = none)</label>
+            <input id="custBonusMax" type="number" min="0" max="50" value="12" class="w-full px-3.5 py-2 text-xs m3-input" />
+          </div>
+          <div>
+            <label class="block text-xs mb-1" style="color: var(--m3-muted);">Ticket cost ($)</label>
+            <input id="custPrice" type="number" min="1" max="50" step="0.5" value="2" class="w-full px-3.5 py-2 text-xs m3-input" />
+          </div>
+        </div>
+        <div id="custErrorMsg" class="hidden text-xs rounded-2xl px-4 py-2.5" style="background-color: var(--m3-hot); color: var(--m3-on-hot);"></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeDataModal()" class="px-5 py-2.5 text-xs m3-btn-tonal">Cancel</button>
+          <button type="button" onclick="saveCustomGame()" class="px-5 py-2.5 text-xs m3-btn-primary">Create Lottery</button>
+        </div>
+      </div>
+
+      <div id="importDrawsPanel" class="hidden space-y-3">
+        <p class="text-xs" style="color: var(--m3-muted);">Paste CSV lines (<code>YYYY-MM-DD, n1 n2 n3 n4 n5, bonus</code>) for <strong id="importTargetGameName"></strong>.</p>
+        <textarea id="importCsvTextarea" rows="4" placeholder="2026-12-06, 4 12 25 33 41, 9" class="w-full p-3.5 text-xs font-mono m3-input"></textarea>
+        <div id="importErrorMsg" class="hidden text-xs rounded-2xl px-4 py-2.5" style="background-color: var(--m3-hot); color: var(--m3-on-hot);"></div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeDataModal()" class="px-5 py-2.5 text-xs m3-btn-tonal">Cancel</button>
+          <button type="button" onclick="importDrawsFromText()" class="px-5 py-2.5 text-xs m3-btn-primary">Import Draws</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pixel Pill Toast -->
+  <div id="toastContainer" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none space-y-2"></div>
+
+  <script>
+    // ==================== VERIFIED GROUNDED LOTTERY CATALOG (DEC 6, 2026) ====================
+    const INITIAL_GAMES = [
+      {
+        id: 'powerball',
+        name: 'Powerball',
+        region: 'US Multi-State',
+        accent: 'from-rose-600 to-red-800',
+        badgeColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+        bonusBallClass: 'ball-red',
+        bonusLabel: 'PB',
+        mainCount: 5,
+        mainMax: 69,
+        bonusMax: 26,
+        ticketPrice: 2,
+        addonName: 'Power Play (+$1)',
+        addonCost: 1,
+        jackpot: '$110 Million',
+        jackpotNumeric: 110000000,
+        cashValue: '$46.3 Million',
+        nextDrawDate: '2026-12-07',
+        schedule: 'Mon, Wed & Sat · 7:59 PM PT',
+        jackpotOdds: '1 in 292,201,338',
+        overallOdds: '1 in 24.87',
+        apiEndpoint: 'https://data.ny.gov/resource/d6yy-54nr.json?$order=draw_date%20DESC&$limit=100',
+        sourceLabel: 'NY State Gaming Commission Open Data API + Official MUSL Results',
+        liveSynced: false,
+        draws: [
+          { date: '2026-12-05', main: [3, 8, 36, 38, 44], bonus: 7, multiplier: 2 },
+          { date: '2026-12-02', main: [1, 28, 34, 39, 44], bonus: 16, multiplier: 4 },
+          { date: '2026-11-30', main: [1, 4, 32, 51, 68], bonus: 23, multiplier: 2 },
+          { date: '2026-11-28', main: [1, 25, 38, 44, 67], bonus: 2, multiplier: 3 },
+          { date: '2026-11-25', main: [23, 43, 57, 58, 68], bonus: 12, multiplier: 3 },
+          { date: '2026-11-23', main: [7, 9, 27, 40, 58], bonus: 19, multiplier: 2 },
+          { date: '2026-11-21', main: [5, 29, 33, 36, 45], bonus: 22, multiplier: 2 },
+          { date: '2026-11-18', main: [18, 31, 43, 51, 62], bonus: 12, multiplier: 2 },
+          { date: '2026-11-16', main: [17, 35, 48, 60, 69], bonus: 17, multiplier: 2 },
+          { date: '2026-11-14', main: [9, 44, 49, 51, 68], bonus: 4, multiplier: 2 },
+          { date: '2026-11-11', main: [8, 42, 45, 51, 57], bonus: 17, multiplier: 3 },
+          { date: '2026-11-09', main: [13, 34, 41, 45, 48], bonus: 25, multiplier: 2 },
+          { date: '2026-11-07', main: [3, 36, 37, 56, 61], bonus: 21, multiplier: 2 },
+          { date: '2026-11-04', main: [15, 34, 41, 53, 56], bonus: 21, multiplier: 2 },
+          { date: '2026-11-02', main: [7, 23, 29, 64, 66], bonus: 23, multiplier: 4 }
+        ]
+      },
+      {
+        id: 'megamillions',
+        name: 'Mega Millions',
+        region: 'US Multi-State',
+        accent: 'from-amber-500 to-yellow-700',
+        badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+        bonusBallClass: 'ball-gold',
+        bonusLabel: 'MB',
+        mainCount: 5,
+        mainMax: 70,
+        bonusMax: 24,
+        ticketPrice: 5,
+        addonName: 'Built-in Ticket Multiplier',
+        addonCost: 0,
+        builtInMultipliers: [2, 3, 4, 5, 10],
+        jackpot: '$781 Million',
+        jackpotNumeric: 781000000,
+        cashValue: '$328.0 Million',
+        nextDrawDate: '2026-12-08',
+        schedule: 'Tue & Fri · 8:00 PM PT',
+        jackpotOdds: '1 in 290,472,336',
+        overallOdds: '1 in 23.08',
+        apiEndpoint: 'https://data.ny.gov/resource/5xaw-6ayf.json?$order=draw_date%20DESC&$limit=100',
+        sourceLabel: 'NY State Gaming Commission Open Data API + Official Mega Millions',
+        liveSynced: false,
+        draws: [
+          { date: '2026-12-04', main: [10, 17, 23, 33, 49], bonus: 13, multiplier: null },
+          { date: '2026-12-01', main: [11, 26, 29, 31, 52], bonus: 10, multiplier: null },
+          { date: '2026-11-27', main: [8, 16, 18, 33, 48], bonus: 19, multiplier: null },
+          { date: '2026-11-24', main: [38, 42, 44, 45, 62], bonus: 16, multiplier: null },
+          { date: '2026-11-20', main: [32, 35, 48, 58, 61], bonus: 21, multiplier: null },
+          { date: '2026-11-17', main: [3, 10, 19, 28, 33], bonus: 21, multiplier: null },
+          { date: '2026-11-13', main: [10, 22, 33, 49, 57], bonus: 18, multiplier: null },
+          { date: '2026-11-10', main: [2, 18, 25, 30, 65], bonus: 22, multiplier: null },
+          { date: '2026-11-06', main: [27, 34, 44, 53, 64], bonus: 1, multiplier: null },
+          { date: '2026-11-03', main: [4, 24, 31, 62, 70], bonus: 3, multiplier: null },
+          { date: '2026-10-30', main: [5, 10, 38, 49, 68], bonus: 17, multiplier: null },
+          { date: '2026-10-27', main: [14, 19, 21, 45, 67], bonus: 3, multiplier: null },
+          { date: '2026-10-23', main: [3, 7, 46, 49, 51], bonus: 5, multiplier: null },
+          { date: '2026-10-20', main: [13, 28, 33, 35, 48], bonus: 3, multiplier: null },
+          { date: '2026-10-16', main: [2, 15, 31, 41, 68], bonus: 11, multiplier: null }
+        ]
+      },
+      {
+        id: 'millionaireforlife',
+        name: 'Millionaire for Life',
+        region: 'US 31-State Daily',
+        accent: 'from-emerald-600 to-teal-800',
+        badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+        bonusBallClass: 'ball-emerald',
+        bonusLabel: 'ML',
+        mainCount: 5,
+        mainMax: 58,
+        bonusMax: 5,
+        ticketPrice: 5,
+        addonName: null,
+        addonCost: 0,
+        jackpot: '$1M/yr for Life',
+        jackpotNumeric: 18000000,
+        cashValue: '$18.0 Million Cash Option',
+        nextDrawDate: '2026-12-06',
+        schedule: 'Daily · 8:15 PM PT / 11:15 PM ET',
+        jackpotOdds: '1 in 22,910,580',
+        overallOdds: '1 in 8.47',
+        apiEndpoint: 'https://data.ny.gov/resource/a4w9-a3tp.json?$order=draw_date%20DESC&$limit=100',
+        sourceLabel: 'NY State Gaming Commission Open Data API + Official MUSL Results',
+        liveSynced: false,
+        draws: [
+          { date: '2026-12-05', main: [29, 31, 37, 50, 54], bonus: 4, multiplier: null },
+          { date: '2026-12-04', main: [1, 20, 25, 45, 46], bonus: 3, multiplier: null },
+          { date: '2026-12-03', main: [6, 11, 20, 21, 28], bonus: 5, multiplier: null },
+          { date: '2026-12-02', main: [8, 11, 29, 42, 56], bonus: 5, multiplier: null },
+          { date: '2026-12-01', main: [1, 15, 37, 47, 48], bonus: 3, multiplier: null },
+          { date: '2026-11-30', main: [8, 16, 46, 47, 54], bonus: 1, multiplier: null },
+          { date: '2026-11-29', main: [6, 13, 14, 42, 43], bonus: 2, multiplier: null },
+          { date: '2026-11-28', main: [16, 22, 32, 34, 51], bonus: 5, multiplier: null },
+          { date: '2026-11-27', main: [11, 22, 31, 34, 51], bonus: 4, multiplier: null },
+          { date: '2026-11-26', main: [11, 23, 27, 50, 53], bonus: 4, multiplier: null },
+          { date: '2026-11-25', main: [30, 39, 40, 51, 52], bonus: 1, multiplier: null },
+          { date: '2026-11-24', main: [15, 21, 29, 46, 55], bonus: 2, multiplier: null },
+          { date: '2026-11-23', main: [5, 8, 10, 20, 32], bonus: 5, multiplier: null },
+          { date: '2026-11-22', main: [11, 12, 37, 43, 44], bonus: 2, multiplier: null },
+          { date: '2026-11-21', main: [10, 12, 18, 26, 33], bonus: 2, multiplier: null }
+        ]
+      },
+      {
+        id: 'superlotto',
+        name: 'CA SuperLotto Plus',
+        region: 'California State',
+        accent: 'from-blue-600 to-indigo-800',
+        badgeColor: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
+        bonusBallClass: 'ball-blue',
+        bonusLabel: 'MEGA',
+        mainCount: 5,
+        mainMax: 47,
+        bonusMax: 27,
+        ticketPrice: 1,
+        addonName: null,
+        addonCost: 0,
+        jackpot: '$21 Million',
+        jackpotNumeric: 21000000,
+        cashValue: '$8.7 Million Cash Value',
+        nextDrawDate: '2026-12-09',
+        schedule: 'Wed & Sat · 7:45 PM PT',
+        jackpotOdds: '1 in 41,416,353',
+        overallOdds: '1 in 23',
+        apiEndpoint: null,
+        sourceLabel: 'Official California State Lottery Verified Draws (Through Draw #4140)',
+        liveSynced: false,
+        draws: [
+          { date: '2026-12-05', main: [13, 15, 32, 40, 43], bonus: 5, multiplier: null },
+          { date: '2026-12-02', main: [8, 21, 23, 40, 46], bonus: 8, multiplier: null },
+          { date: '2026-11-28', main: [8, 18, 24, 31, 47], bonus: 17, multiplier: null },
+          { date: '2026-11-25', main: [6, 10, 29, 35, 45], bonus: 16, multiplier: null },
+          { date: '2026-11-21', main: [14, 17, 38, 40, 42], bonus: 4, multiplier: null },
+          { date: '2026-11-18', main: [1, 6, 15, 29, 37], bonus: 16, multiplier: null },
+          { date: '2026-11-14', main: [1, 17, 27, 42, 46], bonus: 26, multiplier: null },
+          { date: '2026-11-11', main: [6, 13, 27, 42, 44], bonus: 22, multiplier: null },
+          { date: '2026-11-07', main: [5, 9, 24, 40, 44], bonus: 7, multiplier: null },
+          { date: '2026-11-04', main: [1, 2, 4, 26, 34], bonus: 1, multiplier: null },
+          { date: '2026-10-31', main: [1, 5, 7, 28, 32], bonus: 12, multiplier: null },
+          { date: '2026-10-28', main: [2, 25, 30, 34, 42], bonus: 13, multiplier: null }
+        ]
+      },
+      {
+        id: 'fantasy5',
+        name: 'CA Fantasy 5',
+        region: 'California Daily',
+        accent: 'from-violet-600 to-purple-800',
+        badgeColor: 'bg-violet-500/20 text-violet-300 border-violet-500/30',
+        bonusBallClass: 'ball-gold',
+        bonusLabel: null,
+        mainCount: 5,
+        mainMax: 39,
+        bonusMax: 0,
+        ticketPrice: 1,
+        addonName: null,
+        addonCost: 0,
+        jackpot: '$165,000',
+        jackpotNumeric: 165000,
+        cashValue: 'Pari-Mutuel Top Prize',
+        nextDrawDate: '2026-12-06',
+        schedule: 'Daily · 6:30 PM PT',
+        jackpotOdds: '1 in 575,757',
+        overallOdds: '1 in 9',
+        apiEndpoint: null,
+        sourceLabel: 'Official California State Lottery Verified Draws (Through Draw #12082)',
+        liveSynced: false,
+        draws: [
+          { date: '2026-12-05', main: [10, 13, 18, 20, 25], bonus: null, multiplier: null },
+          { date: '2026-12-04', main: [4, 7, 15, 24, 28], bonus: null, multiplier: null },
+          { date: '2026-12-03', main: [5, 8, 20, 21, 26], bonus: null, multiplier: null },
+          { date: '2026-12-02', main: [3, 4, 6, 13, 38], bonus: null, multiplier: null },
+          { date: '2026-12-01', main: [11, 16, 31, 32, 35], bonus: null, multiplier: null },
+          { date: '2026-11-30', main: [7, 9, 20, 24, 29], bonus: null, multiplier: null },
+          { date: '2026-11-29', main: [5, 7, 19, 21, 33], bonus: null, multiplier: null },
+          { date: '2026-11-28', main: [2, 18, 27, 28, 32], bonus: null, multiplier: null },
+          { date: '2026-11-27', main: [3, 6, 8, 15, 31], bonus: null, multiplier: null },
+          { date: '2026-11-26', main: [5, 14, 17, 22, 34], bonus: null, multiplier: null },
+          { date: '2026-11-25', main: [2, 4, 8, 13, 34], bonus: null, multiplier: null },
+          { date: '2026-11-24', main: [2, 13, 19, 22, 25], bonus: null, multiplier: null },
+          { date: '2026-11-23', main: [13, 15, 17, 31, 34], bonus: null, multiplier: null },
+          { date: '2026-11-22', main: [9, 23, 28, 31, 38], bonus: null, multiplier: null },
+          { date: '2026-11-21', main: [4, 21, 23, 32, 39], bonus: null, multiplier: null }
+        ]
+      }
+    ];
+
+    // ==================== APPLICATION STATE ====================
+    const state = {
+      games: JSON.parse(JSON.stringify(INITIAL_GAMES)),
+      selectedGameId: 'powerball',
+      activeTab: 'draws',
+      drawLimit: 10,
+      drawSearch: '',
+      statsWindow: 50,
+      heatmapFilter: 'all',
+      inspectedBall: 44,
+      genStrategy: 'random',
+      genLineCount: 3,
+      genLocked: [],
+      genExcluded: [],
+      constraintMode: 'lock',
+      constraintDrawerOpen: false,
+      genPowerPlay: false,
+      genMegaMult: 2,
+      generatedBatch: [],
+      plays: [], // Zero fake user history on first load
+      playsFilter: 'all',
+      previewPendingAgainstLatest: false,
+      modalGameId: 'powerball',
+      modalMainSelected: [],
+      modalBonusSelected: null,
+      modalPowerPlay: false,
+      modalMegaMult: 2
+    };
+
+    let freqChartInstance = null;
+    let parityChartInstance = null;
+
+    // ==================== SAFE STORAGE HELPERS ====================
+    function loadSavedState() {
+      try {
+        const savedPlays = localStorage.getItem('lottopulse_plays_v1');
+        if (savedPlays) {
+          const parsed = JSON.parse(savedPlays);
+          if (Array.isArray(parsed)) state.plays = parsed;
+        }
+        const savedCustomGames = localStorage.getItem('lottopulse_custom_games_v1');
+        if (savedCustomGames) {
+          const parsedGames = JSON.parse(savedCustomGames);
+          if (Array.isArray(parsedGames)) {
+            parsedGames.forEach(cg => {
+              if (!state.games.some(g => g.id === cg.id)) state.games.push(cg);
+            });
+          }
+        }
+      } catch (e) {
+        // Ignore sandbox storage restrictions
+      }
+    }
+
+    function persistPlays() {
+      try {
+        localStorage.setItem('lottopulse_plays_v1', JSON.stringify(state.plays));
+      } catch (e) {}
+    }
+
+    function persistCustomGames() {
+      try {
+        const customOnly = state.games.filter(g => g.isCustom);
+        localStorage.setItem('lottopulse_custom_games_v1', JSON.stringify(customOnly));
+      } catch (e) {}
+    }
+
+    function getActiveGame() {
+      return state.games.find(g => g.id === state.selectedGameId) || state.games[0];
+    }
+
+    function getGameById(id) {
+      return state.games.find(g => g.id === id) || state.games[0];
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    // ==================== REAL-TIME PUBLIC OPEN DATA API SYNC ====================
+    async function syncAllLiveFeeds(showToastOnComplete) {
+      const syncIcon = document.getElementById('syncIcon');
+      const statusText = document.getElementById('syncStatusText');
+      if (syncIcon) syncIcon.classList.add('spin-active');
+      if (statusText) statusText.textContent = 'Syncing APIs...';
+
+      let liveCount = 0;
+      let totalFetchedDraws = 0;
+
+      for (const game of state.games) {
+        if (!game.apiEndpoint) continue;
+        try {
+          const resp = await fetch(game.apiEndpoint, { method: 'GET', headers: { 'Accept': 'application/json' } });
+          if (!resp.ok) continue;
+          const rows = await resp.json();
+          if (!Array.isArray(rows) || rows.length === 0) continue;
+
+          const parsedDraws = [];
+          for (const r of rows) {
+            if (!r.draw_date || !r.winning_numbers) continue;
+            const dateStr = String(r.draw_date).slice(0, 10);
+            const parts = String(r.winning_numbers).trim().split(/\s+/).map(Number).filter(n => !Number.isNaN(n));
+            if (game.id === 'powerball' && parts.length >= 6) {
+              parsedDraws.push({
+                date: dateStr,
+                main: parts.slice(0, 5).sort((a, b) => a - b),
+                bonus: parts[5],
+                multiplier: r.multiplier ? Number(r.multiplier) : null
+              });
+            } else if (game.id === 'megamillions' && parts.length >= 5) {
+              const mb = r.mega_ball !== undefined ? Number(r.mega_ball) : (parts[5] || 1);
+              parsedDraws.push({
+                date: dateStr,
+                main: parts.slice(0, 5).sort((a, b) => a - b),
+                bonus: mb,
+                multiplier: r.multiplier ? Number(r.multiplier) : null
+              });
+            } else if (game.id === 'millionaireforlife' && parts.length >= 5) {
+              const ml = r.mill_ball !== undefined ? Number(r.mill_ball) : (parts[5] || 1);
+              parsedDraws.push({
+                date: dateStr,
+                main: parts.slice(0, 5).sort((a, b) => a - b),
+                bonus: ml,
+                multiplier: null
+              });
+            }
+          }
+
+          if (parsedDraws.length > 0) {
+            // Merge live draws with verified Dec 2026 baseline draws, deduplicating by date
+            const byDate = new Map();
+            game.draws.forEach(d => byDate.set(d.date, d));
+            parsedDraws.forEach(d => {
+              if (!byDate.has(d.date)) byDate.set(d.date, d);
+            });
+            game.draws = Array.from(byDate.values()).sort((a, b) => b.date.localeCompare(a.date));
+            game.liveSynced = true;
+            liveCount++;
+            totalFetchedDraws += game.draws.length;
+          }
+        } catch (err) {
+          // Gracefully retain verified official draws when offline or restricted
+        }
+      }
+
+      if (syncIcon) syncIcon.classList.remove('spin-active');
+      const badge = document.getElementById('syncStatusBadge');
+      const sub = document.getElementById('lastUpdatedSub');
+
+      if (liveCount > 0) {
+        statusText.textContent = 'Live';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-medium m3-tonal';
+        if (sub) sub.textContent = 'Synced ' + totalFetchedDraws + '+ historical draws from data.ny.gov & CA Lottery';
+        if (showToastOnComplete) showToast('Synced live historical draw feeds (' + totalFetchedDraws + ' draws loaded)', 'success');
+      } else {
+        statusText.textContent = 'Dec 2026';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-medium m3-tonal';
+        if (sub) sub.textContent = 'Using verified Dec 2026 official lottery results snapshot';
+        if (showToastOnComplete) showToast('Live feed unreachable right now — using verified Dec 2026 draw archive', 'info');
+      }
+
+      renderAll();
+    }
+
+    // ==================== STATISTICAL ENGINE ====================
+    function computeGameStats(game, maxWindow) {
+      const draws = game.draws.slice(0, maxWindow);
+      const totalDraws = draws.length;
+      const mainFreq = {};
+      const mainLastSeenIndex = {};
+      for (let n = 1; n <= game.mainMax; n++) {
+        mainFreq[n] = 0;
+        mainLastSeenIndex[n] = totalDraws; // default if never seen in window
+      }
+
+      const bonusFreq = {};
+      if (game.bonusMax > 0) {
+        for (let b = 1; b <= game.bonusMax; b++) bonusFreq[b] = 0;
+      }
+
+      let oddCount = 0;
+      let evenCount = 0;
+      let lowCount = 0;
+      let highCount = 0;
+      let totalSum = 0;
+      const midPoint = Math.floor(game.mainMax / 2);
+
+      draws.forEach((d, idx) => {
+        let drawSum = 0;
+        d.main.forEach(num => {
+          if (num >= 1 && num <= game.mainMax) {
+            mainFreq[num] = (mainFreq[num] || 0) + 1;
+            if (mainLastSeenIndex[num] === totalDraws) mainLastSeenIndex[num] = idx;
+          }
+          if (num % 2 === 1) oddCount++; else evenCount++;
+          if (num <= midPoint) lowCount++; else highCount++;
+          drawSum += num;
+        });
+        totalSum += drawSum;
+        if (game.bonusMax > 0 && d.bonus && d.bonus >= 1 && d.bonus <= game.bonusMax) {
+          bonusFreq[d.bonus] = (bonusFreq[d.bonus] || 0) + 1;
+        }
+      });
+
+      const mainRankedByFreq = Object.keys(mainFreq).map(Number).sort((a, b) => mainFreq[b] - mainFreq[a] || a - b);
+      const mainRankedByOverdue = Object.keys(mainLastSeenIndex).map(Number).sort((a, b) => mainLastSeenIndex[b] - mainLastSeenIndex[a] || mainFreq[a] - mainFreq[b]);
+
+      const bonusRanked = game.bonusMax > 0
+        ? Object.keys(bonusFreq).map(Number).sort((a, b) => bonusFreq[b] - bonusFreq[a] || a - b)
+        : [];
+
+      const totalBalls = Math.max(1, oddCount + evenCount);
+      const avgSum = totalDraws > 0 ? Math.round(totalSum / totalDraws) : 0;
+
+      // Thresholds for hot/cold quartiles
+      const sortedCounts = Object.values(mainFreq).slice().sort((a, b) => b - a);
+      const hotCutoff = sortedCounts[Math.max(0, Math.floor(sortedCounts.length * 0.22))] || 1;
+      const coldCutoff = sortedCounts[Math.min(sortedCounts.length - 1, Math.floor(sortedCounts.length * 0.78))] || 0;
+
+      return {
+        totalDraws,
+        dateSpan: totalDraws > 0 ? (draws[totalDraws - 1].date + ' to ' + draws[0].date) : 'No draws',
+        mainFreq,
+        mainLastSeenIndex,
+        bonusFreq,
+        mainRankedByFreq,
+        mainRankedByOverdue,
+        bonusRanked,
+        oddPct: Math.round((oddCount / totalBalls) * 100),
+        evenPct: Math.round((evenCount / totalBalls) * 100),
+        lowPct: Math.round((lowCount / totalBalls) * 100),
+        highPct: Math.round((highCount / totalBalls) * 100),
+        avgSum,
+        hotCutoff,
+        coldCutoff,
+        expectedHits: totalDraws > 0 ? ((totalDraws * game.mainCount) / game.mainMax).toFixed(1) : '0.0'
+      };
+    }
+
+    // ==================== PRIZE & TICKET EVALUATION ENGINE ====================
+    function evaluateTicket(ticket) {
+      const game = getGameById(ticket.gameId);
+      if (!game) return { status: 'unknown', label: 'Unknown Game', payout: 0, matchedMain: [], matchedBonus: false };
+
+      let targetDraw = game.draws.find(d => d.date === ticket.drawDate);
+      let isPreview = false;
+
+      if (!targetDraw && state.previewPendingAgainstLatest && game.draws.length > 0) {
+        targetDraw = game.draws[0];
+        isPreview = true;
+      }
+
+      if (!targetDraw) {
+        return {
+          status: 'pending',
+          label: 'Pending Draw (' + ticket.drawDate + ')',
+          payout: 0,
+          isJackpot: false,
+          matchedMain: [],
+          matchedBonus: false,
+          drawUsed: null
+        };
+      }
+
+      const matchedMain = ticket.main.filter(n => targetDraw.main.includes(n));
+      const mCount = matchedMain.length;
+      const bMatch = game.bonusMax > 0 && ticket.bonus !== null && targetDraw.bonus === ticket.bonus;
+
+      let payout = 0;
+      let isJackpot = false;
+      let tierText = mCount + ' Main' + (bMatch ? ' + ' + game.bonusLabel : '');
+
+      if (game.id === 'powerball') {
+        const ppMult = ticket.powerPlay ? (targetDraw.multiplier || 2) : 1;
+        if (mCount === 5 && bMatch) { isJackpot = true; payout = 0; tierText = 'JACKPOT (5 + PB)'; }
+        else if (mCount === 5) { payout = ticket.powerPlay ? 2000000 : 1000000; }
+        else if (mCount === 4 && bMatch) { payout = 50000 * ppMult; }
+        else if (mCount === 4 || (mCount === 3 && bMatch)) { payout = 100 * ppMult; }
+        else if (mCount === 3 || (mCount === 2 && bMatch)) { payout = 7 * ppMult; }
+        else if ((mCount === 1 && bMatch) || (mCount === 0 && bMatch)) { payout = 4 * ppMult; }
+      } else if (game.id === 'megamillions') {
+        const mult = ticket.megaMult || 2;
+        if (mCount === 5 && bMatch) { isJackpot = true; payout = 0; tierText = 'JACKPOT (5 + MB)'; }
+        else if (mCount === 5) { payout = 1000000 * mult; }
+        else if (mCount === 4 && bMatch) { payout = 10000 * mult; }
+        else if (mCount === 4) { payout = 500 * mult; }
+        else if (mCount === 3 && bMatch) { payout = 200 * mult; }
+        else if (mCount === 3 || (mCount === 2 && bMatch)) { payout = 10 * mult; }
+        else if (mCount === 1 && bMatch) { payout = 7 * mult; }
+        else if (mCount === 0 && bMatch) { payout = 5 * mult; }
+      } else if (game.id === 'millionaireforlife') {
+        if (mCount === 5 && bMatch) { isJackpot = true; payout = 0; tierText = '$1M/yr for Life (5 + ML)'; }
+        else if (mCount === 5) { isJackpot = true; payout = 0; tierText = '$100K/yr for Life (5/5)'; }
+        else if (mCount === 4 && bMatch) { payout = 7500; }
+        else if (mCount === 4) { payout = 500; }
+        else if (mCount === 3 && bMatch) { payout = 250; }
+        else if (mCount === 3) { payout = 50; }
+        else if (mCount === 2 && bMatch) { payout = 25; }
+        else if (mCount === 2 || (mCount === 1 && bMatch)) { payout = 8; }
+      } else if (game.id === 'superlotto') {
+        // Official CA Lottery Draw #4140 verified pari-mutuel reference tiers
+        if (mCount === 5 && bMatch) { isJackpot = true; payout = 0; tierText = 'JACKPOT (5 + MEGA)'; }
+        else if (mCount === 5) { payout = 15537; }
+        else if (mCount === 4 && bMatch) { payout = 1195; }
+        else if (mCount === 4) { payout = 104; }
+        else if (mCount === 3 && bMatch) { payout = 55; }
+        else if (mCount === 3 || (mCount === 2 && bMatch)) { payout = 11; }
+        else if (mCount === 1 && bMatch) { payout = 2; }
+        else if (mCount === 0 && bMatch) { payout = 1; }
+      } else if (game.id === 'fantasy5') {
+        // Official CA Lottery Draw #12082 (Dec 5, 2026) verified pari-mutuel payouts
+        if (mCount === 5) { isJackpot = true; payout = 75000; tierText = '5/5 Top Prize!'; }
+        else if (mCount === 4) { payout = 373; tierText = '4/5 Match (Draw #12082 Pari-Mutuel)'; }
+        else if (mCount === 3) { payout = 13; tierText = '3/5 Match (Draw #12082 Pari-Mutuel)'; }
+        else if (mCount === 2) { payout = 1; tierText = '2/5 Free Play ($1 Value)'; }
+      } else {
+        // Custom lottery generic match rules
+        if (mCount === game.mainCount && (game.bonusMax === 0 || bMatch)) {
+          isJackpot = true;
+          tierText = 'JACKPOT MATCH!';
+        } else if (mCount >= 3 || bMatch) {
+          payout = mCount >= 4 ? 100 : (mCount === 3 ? 10 : game.ticketPrice);
+        }
+      }
+
+      const won = isJackpot || payout > 0;
+      return {
+        status: isPreview ? (won ? 'preview-win' : 'preview-loss') : (won ? 'won' : 'lost'),
+        label: isPreview ? ('Preview vs ' + targetDraw.date + ': ' + (won ? tierText : 'No Prize')) : (won ? tierText : 'No Prize (' + mCount + ' matched)'),
+        payout,
+        isJackpot,
+        matchedMain,
+        matchedBonus: bMatch,
+        drawUsed: targetDraw
+      };
+    }
+
+    // ==================== SMART NUMBER GENERATOR ENGINE ====================
+    function weightedPickOne(candidates, weights) {
+      const total = weights.reduce((acc, w) => acc + w, 0);
+      let r = Math.random() * total;
+      for (let i = 0; i < candidates.length; i++) {
+        r -= weights[i];
+        if (r <= 0) return candidates[i];
+      }
+      return candidates[candidates.length - 1];
+    }
+
+    function generateSingleLine(game, stats, strategy) {
+      const locked = state.genLocked.filter(n => n >= 1 && n <= game.mainMax).slice(0, game.mainCount);
+      const excludedSet = new Set(state.genExcluded);
+      const available = [];
+      for (let n = 1; n <= game.mainMax; n++) {
+        if (!locked.includes(n) && !excludedSet.has(n)) available.push(n);
+      }
+
+      // Fallback if user excluded too many numbers
+      if (locked.length + available.length < game.mainCount) {
+        for (let n = 1; n <= game.mainMax; n++) {
+          if (!locked.includes(n) && !available.includes(n)) available.push(n);
+        }
+      }
+
+      const pickLineAttempt = () => {
+        const chosen = [...locked];
+        const pool = [...available];
+        while (chosen.length < game.mainCount && pool.length > 0) {
+          let weights;
+          if (strategy === 'hot') {
+            weights = pool.map(n => Math.pow((stats.mainFreq[n] || 0) + 1.5, 2));
+          } else if (strategy === 'cold') {
+            weights = pool.map(n => Math.pow((stats.mainLastSeenIndex[n] || 0) + 2, 1.8));
+          } else {
+            weights = pool.map(() => 1);
+          }
+          const picked = weightedPickOne(pool, weights);
+          chosen.push(picked);
+          pool.splice(pool.indexOf(picked), 1);
+        }
+        return chosen.sort((a, b) => a - b);
+      };
+
+      let finalMain = pickLineAttempt();
+      if (strategy === 'balanced' && locked.length <= 2) {
+        const mid = Math.floor(game.mainMax / 2);
+        for (let attempt = 0; attempt < 40; attempt++) {
+          const candidate = pickLineAttempt();
+          const odds = candidate.filter(n => n % 2 === 1).length;
+          const lows = candidate.filter(n => n <= mid).length;
+          const minTarget = Math.floor(game.mainCount / 2);
+          const maxTarget = Math.ceil(game.mainCount / 2);
+          if (odds >= minTarget && odds <= maxTarget && lows >= minTarget && lows <= maxTarget) {
+            finalMain = candidate;
+            break;
+          }
+        }
+      }
+
+      let bonus = null;
+      if (game.bonusMax > 0) {
+        const bPool = Array.from({ length: game.bonusMax }, (_, i) => i + 1);
+        if (strategy === 'hot') {
+          const bWeights = bPool.map(b => (stats.bonusFreq[b] || 0) + 1.5);
+          bonus = weightedPickOne(bPool, bWeights);
+        } else if (strategy === 'cold') {
+          const maxB = Math.max(1, ...Object.values(stats.bonusFreq));
+          const bWeights = bPool.map(b => (maxB - (stats.bonusFreq[b] || 0)) + 1.5);
+          bonus = weightedPickOne(bPool, bWeights);
+        } else {
+          bonus = bPool[Math.floor(Math.random() * bPool.length)];
+        }
+      }
+
+      return { main: finalMain, bonus, strategy };
+    }
+
+    function generatePlays() {
+      const game = getActiveGame();
+      const stats = computeGameStats(game, state.statsWindow);
+      const lines = [];
+      for (let i = 0; i < state.genLineCount; i++) {
+        lines.push(generateSingleLine(game, stats, state.genStrategy));
+      }
+      state.generatedBatch = lines;
+      renderGeneratorTab();
+    }
+
+    function rerollSingleGeneratedLine(idx) {
+      const game = getActiveGame();
+      const stats = computeGameStats(game, state.statsWindow);
+      if (state.generatedBatch[idx]) {
+        state.generatedBatch[idx] = generateSingleLine(game, stats, state.genStrategy);
+        renderGeneratorTab();
+      }
+    }
+
+    // ==================== PIXEL UI EXTENSIONS & RENDERING ====================
+    let activeChartTab = 'freq';
+    let drawFiltersVisible = false;
+
+    function togglePixelTheme() {
+      const htmlEl = document.documentElement;
+      const isDark = htmlEl.classList.toggle('pixel-dark');
+      try { localStorage.setItem('lottopulse_pixel_dark', isDark ? '1' : '0'); } catch (e) {}
+      const icon = document.getElementById('themeIcon');
+      if (icon) icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      renderAll();
+    }
+
+    function toggleDrawFilters() {
+      drawFiltersVisible = !drawFiltersVisible;
+      const bar = document.getElementById('drawFilterBar');
+      if (bar) bar.classList.toggle('hidden', !drawFiltersVisible);
+    }
+
+    function switchChartView(which) {
+      activeChartTab = which;
+      renderStatsTab();
+    }
+
+    function renderBallHtml(num, cssClass, extraClasses) {
+      return '<span class="lotto-ball ' + cssClass + ' ' + (extraClasses || 'w-9 h-9 text-xs') + '">' + pad2(num) + '</span>';
+    }
+
+    function selectGame(gameId) {
+      state.selectedGameId = gameId;
+      state.genLocked = [];
+      state.genExcluded = [];
+      const game = getActiveGame();
+      state.inspectedBall = game.draws[0] ? game.draws[0].main[0] : 1;
+      generatePlays();
+      renderAll();
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      ['draws', 'stats', 'generate', 'plays'].forEach(t => {
+        const sec = document.getElementById('tab-' + t);
+        if (sec) sec.classList.toggle('hidden', t !== tabId);
+      });
+
+      document.querySelectorAll('[data-mob-tab]').forEach(btn => {
+        const active = btn.getAttribute('data-mob-tab') === tabId;
+        const pill = btn.querySelector('.nav-pill');
+        if (pill) {
+          pill.style.backgroundColor = active ? 'var(--m3-nav-pill)' : 'transparent';
+          pill.style.color = active ? 'var(--m3-on-nav-pill)' : 'var(--m3-muted)';
+        }
+        btn.style.color = active ? 'var(--m3-ink)' : 'var(--m3-muted)';
+      });
+
+      renderAll();
+    }
+
+    function renderGameStrip() {
+      const strip = document.getElementById('gameSelectorStrip');
+      if (!strip) return;
+      strip.innerHTML = state.games.map(g => {
+        const active = g.id === state.selectedGameId;
+        const style = active
+          ? 'background-color: var(--m3-nav-pill); color: var(--m3-on-nav-pill); font-weight: 600;'
+          : 'background-color: var(--m3-card); color: var(--m3-muted); font-weight: 500;';
+        return '<button type="button" onclick="selectGame(\'' + g.id + '\')" style="' + style + '" class="shrink-0 px-4 py-2 rounded-full text-xs transition shadow-2xs">' +
+          escapeHtml(g.name) +
+        '</button>';
+      }).join('');
+    }
+
+    function shortDate(iso) {
+      if (!iso || iso.length < 10) return iso || '';
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const m = Number(iso.slice(5, 7)) - 1;
+      const d = Number(iso.slice(8, 10));
+      return (months[m] || iso.slice(5, 7)) + ' ' + d;
+    }
+
+    function renderDrawsTab() {
+      const game = getActiveGame();
+      const latest = game.draws[0];
+      const hero = document.getElementById('heroGameCard');
+
+      // Keep top status text concise in Pixel mode
+      const st = document.getElementById('syncStatusText');
+      if (st && st.textContent.length > 16) {
+        st.textContent = game.liveSynced ? 'Live feed' : 'Dec 2026';
+      }
+
+      const latestBallsHtml = latest
+        ? latest.main.map(n => renderBallHtml(n, 'ball-white', 'w-10 h-10 text-sm')).join('') +
+          (game.bonusMax > 0 && latest.bonus !== null
+            ? renderBallHtml(latest.bonus, game.bonusBallClass, 'w-10 h-10 text-sm ml-1')
+            : '')
+        : '<span class="text-xs opacity-75">No draws yet</span>';
+
+      hero.innerHTML =
+        '<div class="space-y-5">' +
+          '<div>' +
+            '<div class="flex items-center justify-between text-xs font-medium opacity-80">' +
+              '<span>' + escapeHtml(game.name) + ' · $' + game.ticketPrice + '</span>' +
+              '<span>Next ' + shortDate(game.nextDrawDate) + '</span>' +
+            '</div>' +
+            '<div class="text-4xl font-semibold tracking-tight mt-1">' + escapeHtml(game.jackpot) + '</div>' +
+            '<div class="text-xs opacity-75 mt-1">' + escapeHtml(game.cashValue) + ' · Odds ' + escapeHtml(game.jackpotOdds) + '</div>' +
+          '</div>' +
+
+          '<div class="space-y-2">' +
+            '<div class="flex items-center justify-between text-xs font-medium opacity-80">' +
+              '<span>Latest draw · ' + (latest ? shortDate(latest.date) : 'N/A') + '</span>' +
+              (latest && latest.multiplier ? '<span>' + latest.multiplier + 'x Power Play</span>' : '') +
+            '</div>' +
+            '<div class="flex items-center flex-wrap gap-2">' + latestBallsHtml + '</div>' +
+          '</div>' +
+
+          '<div class="flex items-center gap-2.5 pt-1">' +
+            '<button type="button" onclick="openTicketModal(\'' + (latest ? latest.date : game.nextDrawDate) + '\')" class="flex-1 py-2.5 px-4 text-xs m3-btn-primary text-center">Check My Ticket</button>' +
+            '<button type="button" onclick="switchTab(\'generate\')" class="py-2.5 px-5 rounded-full text-xs font-semibold" style="background-color: rgba(255,255,255,0.65); color: #041e49;">Pick #s</button>' +
+          '</div>' +
+        '</div>';
+
+      document.querySelectorAll('[data-limit-btn]').forEach(btn => {
+        const val = Number(btn.getAttribute('data-limit-btn'));
+        const active = state.drawLimit === val;
+        btn.style.backgroundColor = active ? 'var(--m3-nav-pill)' : 'var(--m3-tonal)';
+        btn.style.color = active ? 'var(--m3-on-nav-pill)' : 'var(--m3-muted)';
+      });
+
+      document.getElementById('drawHistoryCountBadge').textContent = String(game.draws.length);
+      document.getElementById('drawSourceCaption').textContent = game.sourceLabel;
+
+      const q = state.drawSearch.trim().toLowerCase();
+      const filtered = game.draws.filter(d => {
+        if (!q) return true;
+        if (d.date.toLowerCase().includes(q)) return true;
+        const numQuery = Number(q);
+        if (!Number.isNaN(numQuery) && q !== '') {
+          return d.main.includes(numQuery) || d.bonus === numQuery;
+        }
+        return d.main.map(pad2).join(' ').includes(q);
+      });
+
+      const shown = filtered.slice(0, state.drawLimit);
+      const listEl = document.getElementById('drawsListContainer');
+
+      if (shown.length === 0) {
+        listEl.innerHTML = '<div class="text-center py-8 text-xs" style="color: var(--m3-muted);">No matching draws.</div>';
+        return;
+      }
+
+      listEl.innerHTML = shown.map(d =>
+        '<div class="py-3 first:pt-1 last:pb-0 flex items-center justify-between gap-2">' +
+          '<span class="text-xs font-medium w-14 shrink-0" style="color: var(--m3-muted);">' + shortDate(d.date) + '</span>' +
+          '<div class="flex items-center flex-wrap gap-1.5 flex-1">' +
+            d.main.map(n => renderBallHtml(n, 'ball-white', 'w-8 h-8 text-xs')).join('') +
+            (game.bonusMax > 0 && d.bonus !== null
+              ? renderBallHtml(d.bonus, game.bonusBallClass, 'w-8 h-8 text-xs ml-0.5')
+              : '') +
+          '</div>' +
+          '<button type="button" onclick="openTicketModal(\'' + d.date + '\')" class="px-2.5 py-1 rounded-full text-[11px] font-medium m3-btn-tonal shrink-0">Check Line</button>' +
+        '</div>'
+      ).join('');
+    }
+
+    function renderStatsTab() {
+      const game = getActiveGame();
+      const stats = computeGameStats(game, state.statsWindow);
+
+      document.getElementById('statsGameTitle').textContent = game.name;
+      document.getElementById('expectedFreqBadge').textContent = 'Avg ' + stats.expectedHits + ' hits';
+
+      document.querySelectorAll('[data-stats-win]').forEach(btn => {
+        const w = Number(btn.getAttribute('data-stats-win'));
+        const active = state.statsWindow === w;
+        btn.style.backgroundColor = active ? 'var(--m3-card)' : 'transparent';
+        btn.style.color = active ? 'var(--m3-ink)' : 'var(--m3-muted)';
+      });
+
+      const hot3 = stats.mainRankedByFreq.slice(0, 3).map(pad2).join(', ');
+      const cold3 = stats.mainRankedByOverdue.slice(0, 3).map(pad2).join(', ');
+      const fourthTitle = game.bonusMax > 0 ? ('Top ' + game.bonusLabel) : 'Avg sum';
+      const fourthVal = game.bonusMax > 0 && stats.bonusRanked.length > 0
+        ? pad2(stats.bonusRanked[0])
+        : String(stats.avgSum);
+
+      document.getElementById('statsKpiGrid').innerHTML =
+        '<div class="m3-card p-4">' +
+          '<p class="text-xs" style="color: var(--m3-muted);">Hottest</p>' +
+          '<p class="text-lg font-semibold mt-0.5">' + hot3 + '</p>' +
+        '</div>' +
+        '<div class="m3-card p-4">' +
+          '<p class="text-xs" style="color: var(--m3-muted);">Most overdue</p>' +
+          '<p class="text-lg font-semibold mt-0.5">' + cold3 + '</p>' +
+        '</div>' +
+        '<div class="m3-card p-4">' +
+          '<p class="text-xs" style="color: var(--m3-muted);">Draws analyzed</p>' +
+          '<p class="text-lg font-semibold mt-0.5">' + stats.totalDraws + '</p>' +
+        '</div>' +
+        '<div class="m3-card p-4">' +
+          '<p class="text-xs" style="color: var(--m3-muted);">' + fourthTitle + '</p>' +
+          '<p class="text-lg font-semibold mt-0.5">' + fourthVal + '</p>' +
+        '</div>';
+
+      // Chart view switch
+      const isFreq = activeChartTab === 'freq';
+      document.getElementById('freqChartWrap').classList.toggle('hidden', !isFreq);
+      document.getElementById('parityChartWrap').classList.toggle('hidden', isFreq);
+      const bFreq = document.getElementById('btnChartFreq');
+      const bPar = document.getElementById('btnChartParity');
+      bFreq.style.backgroundColor = isFreq ? 'var(--m3-card)' : 'transparent';
+      bFreq.style.color = isFreq ? 'var(--m3-ink)' : 'var(--m3-muted)';
+      bPar.style.backgroundColor = !isFreq ? 'var(--m3-card)' : 'transparent';
+      bPar.style.color = !isFreq ? 'var(--m3-ink)' : 'var(--m3-muted)';
+
+      document.getElementById('sumStatsFooter').innerHTML =
+        '<span>Avg draw sum: <strong>' + stats.avgSum + '</strong></span>' +
+        '<span>Odd ' + stats.oddPct + '% · Even ' + stats.evenPct + '%</span>';
+
+      if (state.activeTab === 'stats' && typeof Chart !== 'undefined') {
+        renderStatsCharts(game, stats);
+      }
+
+      document.querySelectorAll('[data-heat-btn]').forEach(btn => {
+        const mode = btn.getAttribute('data-heat-btn');
+        const active = state.heatmapFilter === mode;
+        btn.style.backgroundColor = active ? 'var(--m3-card)' : 'transparent';
+        btn.style.color = active ? 'var(--m3-ink)' : 'var(--m3-muted)';
+      });
+
+      if (state.inspectedBall < 1 || state.inspectedBall > game.mainMax) state.inspectedBall = 1;
+      renderBallInspector(game, stats);
+
+      const mainGrid = document.getElementById('mainHeatmapGrid');
+      const cells = [];
+      for (let n = 1; n <= game.mainMax; n++) {
+        const hits = stats.mainFreq[n] || 0;
+        const ago = stats.mainLastSeenIndex[n];
+        const isHot = hits >= stats.hotCutoff && hits > 0;
+        const isCold = hits <= stats.coldCutoff || ago >= Math.max(8, Math.floor(stats.totalDraws * 0.6));
+
+        if (state.heatmapFilter === 'hot' && !isHot) continue;
+        if (state.heatmapFilter === 'cold' && !isCold) continue;
+
+        let style = 'background-color: var(--m3-tonal); color: var(--m3-ink);';
+        if (isHot) style = 'background-color: var(--m3-hot); color: var(--m3-on-hot);';
+        else if (isCold) style = 'background-color: var(--m3-primary-container); color: var(--m3-on-primary-container);';
+
+        const ring = state.inspectedBall === n ? 'ring-2 ring-offset-1 ring-blue-500' : '';
+        cells.push(
+          '<button type="button" onclick="inspectBall(' + n + ')" style="' + style + '" class="py-1.5 rounded-2xl text-center transition ' + ring + '">' +
+            '<div class="text-xs font-semibold">' + pad2(n) + '</div>' +
+            '<div class="text-[9px] opacity-70">' + hits + '</div>' +
+          '</button>'
+        );
+      }
+      mainGrid.innerHTML = cells.join('');
+
+      const bonusSec = document.getElementById('bonusHeatmapSection');
+      if (game.bonusMax > 0) {
+        bonusSec.classList.remove('hidden');
+        document.getElementById('bonusHeatmapTitle').textContent = game.bonusLabel + ' bonus pool (1–' + game.bonusMax + ')';
+        const bCells = [];
+        for (let b = 1; b <= game.bonusMax; b++) {
+          const bHits = stats.bonusFreq[b] || 0;
+          bCells.push(
+            '<div class="py-1.5 rounded-2xl text-center m3-tonal">' +
+              '<div class="text-xs font-semibold">' + pad2(b) + '</div>' +
+              '<div class="text-[9px]" style="color: var(--m3-muted);">' + bHits + '</div>' +
+            '</div>'
+          );
+        }
+        document.getElementById('bonusHeatmapGrid').innerHTML = bCells.join('');
+      } else {
+        bonusSec.classList.add('hidden');
+      }
+    }
+
+    function renderBallInspector(game, stats) {
+      const n = state.inspectedBall;
+      const hits = stats.mainFreq[n] || 0;
+      const ago = stats.mainLastSeenIndex[n];
+      const isLocked = state.genLocked.includes(n);
+
+      document.getElementById('ballInspectorBar').innerHTML =
+        '<div>' +
+          '<span class="font-semibold">#' + pad2(n) + '</span>' +
+          '<span class="ml-2" style="color: var(--m3-muted);">' + hits + ' hits · ' +
+          (ago < stats.totalDraws ? (ago === 0 ? 'Drawn latest' : ago + ' draws ago') : 'Overdue') + '</span>' +
+        '</div>' +
+        '<button type="button" onclick="lockInspectedBallInGenerator(' + n + ')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold ' +
+          (isLocked ? 'm3-btn-primary' : 'm3-card') + '">' +
+          (isLocked ? 'Locked ✓' : 'Lock #' + pad2(n)) +
+        '</button>';
+    }
+
+    function renderStatsCharts(game, stats) {
+      const isDark = document.documentElement.classList.contains('pixel-dark');
+      const tickColor = isDark ? '#9aa0a6' : '#5f6368';
+      const barColor = isDark ? '#a8c7fa' : '#0b57d0';
+      const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';
+
+      const top12 = stats.mainRankedByFreq.slice(0, 12);
+      const freqCtx = document.getElementById('freqChart');
+      if (freqCtx && activeChartTab === 'freq') {
+        if (freqChartInstance) freqChartInstance.destroy();
+        freqChartInstance = new Chart(freqCtx, {
+          type: 'bar',
+          data: {
+            labels: top12.map(n => pad2(n)),
+            datasets: [{
+              label: 'Hits',
+              data: top12.map(n => stats.mainFreq[n]),
+              backgroundColor: barColor,
+              borderRadius: 999,
+              barThickness: 16
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: tickColor, font: { size: 11 } }, grid: { display: false }, border: { display: false } },
+              y: { beginAtZero: true, ticks: { color: tickColor, precision: 0, font: { size: 10 } }, grid: { color: gridColor }, border: { display: false } }
+            }
+          }
+        });
+      }
+
+      const parityCtx = document.getElementById('parityChart');
+      if (parityCtx && activeChartTab === 'parity') {
+        if (parityChartInstance) parityChartInstance.destroy();
+        parityChartInstance = new Chart(parityCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Odd', 'Even', 'Low', 'High'],
+            datasets: [{
+              label: 'Share (%)',
+              data: [stats.oddPct, stats.evenPct, stats.lowPct, stats.highPct],
+              backgroundColor: [barColor, '#7fcfff', '#6dd58c', '#ffb4ab'],
+              borderRadius: 999,
+              barThickness: 18
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { min: 0, max: 100, ticks: { color: tickColor, callback: v => v + '%', font: { size: 10 } }, grid: { color: gridColor }, border: { display: false } },
+              y: { ticks: { color: tickColor, font: { size: 11, weight: '500' } }, grid: { display: false }, border: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    function renderGeneratorTab() {
+      const game = getActiveGame();
+      document.getElementById('genGameHeader').textContent = game.name + ' picks';
+      document.getElementById('genRulesSub').textContent = game.mainCount + ' numbers (1–' + game.mainMax + ')' +
+        (game.bonusMax > 0 ? ' + 1 ' + game.bonusLabel + ' (1–' + game.bonusMax + ')' : '');
+
+      const strategies = [
+        { id: 'random', title: 'Quick Pick' },
+        { id: 'hot', title: 'Hot Numbers' },
+        { id: 'cold', title: 'Overdue' },
+        { id: 'balanced', title: 'Balanced' }
+      ];
+
+      document.getElementById('strategyCardsGrid').innerHTML = strategies.map(s => {
+        const active = state.genStrategy === s.id;
+        const style = active
+          ? 'background-color: var(--m3-nav-pill); color: var(--m3-on-nav-pill); font-weight: 600;'
+          : 'background-color: var(--m3-card); color: var(--m3-muted); font-weight: 500;';
+        return '<button type="button" onclick="setGenStrategy(\'' + s.id + '\')" style="' + style + '" class="shrink-0 px-4 py-2 rounded-full text-xs transition">' +
+          s.title +
+        '</button>';
+      }).join('');
+
+      const lockLen = state.genLocked.length;
+      const excLen = state.genExcluded.length;
+      document.getElementById('constraintSummaryPill').textContent =
+        (lockLen === 0 && excLen === 0) ? (state.genLineCount + ' lines') : (lockLen + ' locked · ' + excLen + ' skipped');
+
+      const drawer = document.getElementById('constraintDrawer');
+      drawer.classList.toggle('hidden', !state.constraintDrawerOpen);
+      document.getElementById('constraintToggleText').textContent = state.constraintDrawerOpen ? 'Done' : 'Customize';
+
+      if (state.constraintDrawerOpen) {
+        const lBtn = document.getElementById('modeLockBtn');
+        const eBtn = document.getElementById('modeExcludeBtn');
+        lBtn.style.backgroundColor = state.constraintMode === 'lock' ? 'var(--m3-mint)' : 'var(--m3-tonal)';
+        lBtn.style.color = state.constraintMode === 'lock' ? 'var(--m3-on-mint)' : 'var(--m3-muted)';
+        eBtn.style.backgroundColor = state.constraintMode === 'exclude' ? 'var(--m3-hot)' : 'var(--m3-tonal)';
+        eBtn.style.color = state.constraintMode === 'exclude' ? 'var(--m3-on-hot)' : 'var(--m3-muted)';
+
+        const cBtns = [];
+        for (let n = 1; n <= game.mainMax; n++) {
+          const isL = state.genLocked.includes(n);
+          const isE = state.genExcluded.includes(n);
+          let st = 'background-color: var(--m3-tonal); color: var(--m3-ink);';
+          let extra = '';
+          if (isL) st = 'background-color: var(--m3-mint); color: var(--m3-on-mint); font-weight: 700;';
+          else if (isE) { st = 'background-color: var(--m3-hot); color: var(--m3-on-hot);'; extra = 'line-through opacity-75'; }
+          cBtns.push('<button type="button" onclick="toggleConstraintBall(' + n + ')" style="' + st + '" class="py-1.5 rounded-full text-xs transition ' + extra + '">' + pad2(n) + '</button>');
+        }
+        document.getElementById('constraintBallsGrid').innerHTML = cBtns.join('');
+      }
+
+      const dateSelect = document.getElementById('genTargetDate');
+      const prevVal = dateSelect.value;
+      const options = ['<option value="' + game.nextDrawDate + '">Next (' + shortDate(game.nextDrawDate) + ')</option>'];
+      game.draws.slice(0, 10).forEach(d => {
+        options.push('<option value="' + d.date + '">' + shortDate(d.date) + '</option>');
+      });
+      dateSelect.innerHTML = options.join('');
+      if (prevVal && Array.from(dateSelect.options).some(o => o.value === prevVal)) {
+        dateSelect.value = prevVal;
+      }
+
+      const addonEl = document.getElementById('genAddonControl');
+      if (game.id === 'powerball') {
+        addonEl.innerHTML =
+          '<label class="inline-flex items-center gap-1.5 text-xs cursor-pointer">' +
+            '<input type="checkbox" ' + (state.genPowerPlay ? 'checked' : '') + ' onchange="state.genPowerPlay=this.checked" class="rounded" />' +
+            '<span>Power Play (+$1)</span>' +
+          '</label>';
+      } else if (game.id === 'megamillions') {
+        addonEl.innerHTML =
+          '<select onchange="state.genMegaMult=Number(this.value)" class="px-2.5 py-1.5 text-xs font-medium m3-input">' +
+            [2, 3, 4, 5, 10].map(m => '<option value="' + m + '" ' + (state.genMegaMult === m ? 'selected' : '') + '>' + m + 'X Mult</option>').join('') +
+          '</select>';
+      } else {
+        addonEl.innerHTML = '';
+      }
+
+      if (state.generatedBatch.length === 0) {
+        const stats = computeGameStats(game, state.statsWindow);
+        for (let i = 0; i < state.genLineCount; i++) {
+          state.generatedBatch.push(generateSingleLine(game, stats, state.genStrategy));
+        }
+      }
+
+      const out = document.getElementById('generatedLinesContainer');
+      out.innerHTML = state.generatedBatch.map((line, idx) => {
+        const copyText = game.name + ': ' + line.main.map(pad2).join(' ') + (line.bonus !== null ? ' + ' + pad2(line.bonus) : '');
+        return '<div class="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2">' +
+          '<div class="flex items-center flex-wrap gap-1.5">' +
+            line.main.map(n => renderBallHtml(n, 'ball-white', 'w-9 h-9 text-xs')).join('') +
+            (game.bonusMax > 0 && line.bonus !== null
+              ? renderBallHtml(line.bonus, game.bonusBallClass, 'w-9 h-9 text-xs ml-0.5')
+              : '') +
+          '</div>' +
+          '<div class="flex items-center gap-1 shrink-0">' +
+            '<button type="button" onclick="copyTextToClipboard(\'' + copyText.replace(/'/g, "\\'") + '\')" title="Copy" class="px-2.5 py-1.5 rounded-full text-[11px] m3-btn-tonal">Copy</button>' +
+            '<button type="button" onclick="rerollSingleGeneratedLine(' + idx + ')" title="Reroll" class="px-2.5 py-1.5 rounded-full text-[11px] m3-btn-tonal">Reroll</button>' +
+            '<button type="button" onclick="saveGeneratedLine(' + idx + ')" class="px-3 py-1.5 rounded-full text-[11px] m3-btn-primary">Track Play</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function renderPlaysTab() {
+      const evaluated = state.plays.map(p => ({ ticket: p, result: evaluateTicket(p) }));
+      const totalTickets = evaluated.length;
+      const totalSpent = evaluated.reduce((s, x) => s + Number(x.ticket.cost || 0), 0);
+      const totalWon = evaluated.reduce((s, x) => s + (x.result.status === 'won' ? x.result.payout : 0), 0);
+      const jackpotHits = evaluated.filter(x => x.result.status === 'won' && x.result.isJackpot).length;
+      const net = totalWon - totalSpent;
+
+      const dBadge = document.getElementById('desktopPlaysBadge');
+      const mBadge = document.getElementById('mobilePlaysBadge');
+      if (dBadge) dBadge.textContent = String(totalTickets);
+      if (mBadge) {
+        mBadge.textContent = String(totalTickets);
+        mBadge.classList.toggle('hidden', totalTickets === 0);
+      }
+
+      document.getElementById('playsSummaryGrid').innerHTML =
+        '<div>' +
+          '<p class="text-[11px]" style="color: var(--m3-muted);">Tickets</p>' +
+          '<p class="text-base font-semibold mt-0.5">' + totalTickets + '</p>' +
+        '</div>' +
+        '<div>' +
+          '<p class="text-[11px]" style="color: var(--m3-muted);">Spent</p>' +
+          '<p class="text-base font-semibold mt-0.5">$' + totalSpent.toFixed(0) + '</p>' +
+        '</div>' +
+        '<div>' +
+          '<p class="text-[11px]" style="color: var(--m3-muted);">Won</p>' +
+          '<p class="text-base font-semibold mt-0.5">$' + totalWon.toLocaleString() + (jackpotHits > 0 ? '+' : '') + '</p>' +
+        '</div>' +
+        '<div>' +
+          '<p class="text-[11px]" style="color: var(--m3-muted);">Net</p>' +
+          '<p class="text-base font-semibold mt-0.5">' + (net >= 0 ? '+$' : '-$') + Math.abs(net).toFixed(0) + '</p>' +
+        '</div>';
+
+      document.querySelectorAll('[data-plays-filter]').forEach(btn => {
+        const f = btn.getAttribute('data-plays-filter');
+        const active = state.playsFilter === f;
+        btn.style.backgroundColor = active ? 'var(--m3-nav-pill)' : 'var(--m3-card)';
+        btn.style.color = active ? 'var(--m3-on-nav-pill)' : 'var(--m3-muted)';
+      });
+
+      const listEl = document.getElementById('playsListContainer');
+      if (evaluated.length === 0) {
+        listEl.innerHTML =
+          '<div class="m3-card p-8 text-center space-y-3">' +
+            '<div class="w-12 h-12 rounded-full m3-tonal flex items-center justify-center mx-auto">' +
+              '<i data-lucide="ticket" class="w-5 h-5" style="color: var(--m3-primary);"></i>' +
+            '</div>' +
+            '<div>' +
+              '<h3 class="text-sm font-semibold">No tickets tracked yet</h3>' +
+              '<p class="text-xs mt-1 max-w-xs mx-auto" style="color: var(--m3-muted);">Log your numbers or save generated picks to automatically check wins.</p>' +
+            '</div>' +
+            '<div class="flex items-center justify-center gap-2 pt-1">' +
+              '<button type="button" onclick="openTicketModal()" class="px-5 py-2.5 text-xs m3-btn-primary">Log Ticket Manually</button>' +
+              '<button type="button" onclick="switchTab(\'generate\')" class="px-5 py-2.5 text-xs m3-btn-tonal">Generate Numbers</button>' +
+            '</div>' +
+          '</div>';
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      const filtered = evaluated.filter(({ ticket, result }) => {
+        if (state.playsFilter === 'game') return ticket.gameId === state.selectedGameId;
+        if (state.playsFilter === 'winners') return result.status === 'won' || result.status === 'preview-win';
+        if (state.playsFilter === 'pending') return result.status === 'pending' || result.status.startsWith('preview');
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="m3-card p-6 text-center text-xs" style="color: var(--m3-muted);">No tickets in this view.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(({ ticket, result }) => {
+        const game = getGameById(ticket.gameId);
+        let pillStyle = 'background-color: var(--m3-tonal); color: var(--m3-muted);';
+        let badgeTxt = result.status === 'pending' ? 'Pending' : (result.status === 'won' ? (result.isJackpot ? result.label : '+$' + result.payout.toLocaleString()) : 'No win');
+        if (result.status === 'won') pillStyle = 'background-color: var(--m3-mint); color: var(--m3-on-mint);';
+        else if (result.status === 'pending') pillStyle = 'background-color: var(--m3-amber); color: var(--m3-on-amber);';
+        else if (result.status === 'preview-win') { pillStyle = 'background-color: var(--m3-nav-pill); color: var(--m3-on-nav-pill);'; badgeTxt = result.label; }
+
+        return '<div class="m3-card p-4 space-y-3">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<div class="flex items-center gap-2 min-w-0">' +
+              '<span class="text-xs font-semibold truncate">' + escapeHtml(game.name) + '</span>' +
+              '<span class="text-xs" style="color: var(--m3-muted);">· ' + shortDate(ticket.drawDate) + '</span>' +
+            '</div>' +
+            '<div class="flex items-center gap-2 shrink-0">' +
+              '<span style="' + pillStyle + '" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold">' + escapeHtml(badgeTxt) + '</span>' +
+              '<button type="button" onclick="deleteTicket(\'' + ticket.id + '\')" class="text-xs px-2 py-0.5 rounded-full m3-btn-tonal">Remove</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex items-center flex-wrap gap-1.5">' +
+            ticket.main.map(n => renderBallHtml(n, 'ball-white', 'w-8 h-8 text-xs ' + (result.matchedMain.includes(n) ? 'ball-matched' : ''))).join('') +
+            (game.bonusMax > 0 && ticket.bonus !== null
+              ? renderBallHtml(ticket.bonus, game.bonusBallClass, 'w-8 h-8 text-xs ml-0.5 ' + (result.matchedBonus ? 'ball-matched' : ''))
+              : '') +
+          '</div>' +
+          (ticket.note ? '<p class="text-[11px]" style="color: var(--m3-muted);">' + escapeHtml(ticket.note) + '</p>' : '') +
+        '</div>';
+      }).join('');
+    }
+
+    function renderAll() {
+      renderGameStrip();
+      renderDrawsTab();
+      renderStatsTab();
+      renderGeneratorTab();
+      renderPlaysTab();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== INTERACTION HANDLERS ====================
+    function handleDrawSearch(val) { state.drawSearch = val; renderDrawsTab(); }
+    function setDrawLimit(lim) { state.drawLimit = lim; renderDrawsTab(); }
+    function setStatsWindow(w) { state.statsWindow = w; renderStatsTab(); }
+    function setHeatmapFilter(f) { state.heatmapFilter = f; renderStatsTab(); }
+    function inspectBall(n) { state.inspectedBall = n; renderStatsTab(); }
+
+    function lockInspectedBallInGenerator(n) {
+      const game = getActiveGame();
+      const idx = state.genLocked.indexOf(n);
+      if (idx >= 0) {
+        state.genLocked.splice(idx, 1);
+        showToast('Unlocked #' + pad2(n));
+      } else {
+        if (state.genLocked.length >= game.mainCount) {
+          showToast('Max ' + game.mainCount + ' locked numbers');
+          return;
+        }
+        state.genExcluded = state.genExcluded.filter(x => x !== n);
+        state.genLocked.push(n);
+        showToast('Locked #' + pad2(n) + ' in generator');
+      }
+      renderStatsTab();
+      renderGeneratorTab();
+    }
+
+    function setGenStrategy(strat) { state.genStrategy = strat; generatePlays(); }
+    function setGenLineCount(val) { state.genLineCount = Number(val) || 3; generatePlays(); }
+    function toggleConstraintDrawer() { state.constraintDrawerOpen = !state.constraintDrawerOpen; renderGeneratorTab(); }
+    function setConstraintMode(mode) { state.constraintMode = mode; renderGeneratorTab(); }
+
+    function toggleConstraintBall(n) {
+      const game = getActiveGame();
+      if (state.constraintMode === 'lock') {
+        if (state.genLocked.includes(n)) {
+          state.genLocked = state.genLocked.filter(x => x !== n);
+        } else {
+          if (state.genLocked.length >= game.mainCount) {
+            showToast('Max ' + game.mainCount + ' balls can be locked');
+            return;
+          }
+          state.genExcluded = state.genExcluded.filter(x => x !== n);
+          state.genLocked.push(n);
+        }
+      } else {
+        if (state.genExcluded.includes(n)) {
+          state.genExcluded = state.genExcluded.filter(x => x !== n);
+        } else {
+          if (game.mainMax - (state.genExcluded.length + 1) < game.mainCount) {
+            showToast('Keep at least ' + game.mainCount + ' balls available');
+            return;
+          }
+          state.genLocked = state.genLocked.filter(x => x !== n);
+          state.genExcluded.push(n);
+        }
+      }
+      generatePlays();
+    }
+
+    function clearGeneratorConstraints() {
+      state.genLocked = [];
+      state.genExcluded = [];
+      generatePlays();
+      showToast('Cleared number filters');
+    }
+
+    function saveGeneratedLine(idx) {
+      const game = getActiveGame();
+      const line = state.generatedBatch[idx];
+      if (!line) return;
+      const targetDate = document.getElementById('genTargetDate').value || game.nextDrawDate;
+      const pp = game.id === 'powerball' && state.genPowerPlay;
+      const cost = game.ticketPrice + (pp ? game.addonCost : 0);
+
+      state.plays.unshift({
+        id: 'play_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        gameId: game.id,
+        drawDate: targetDate,
+        main: [...line.main],
+        bonus: line.bonus,
+        cost,
+        powerPlay: pp,
+        megaMult: game.id === 'megamillions' ? state.genMegaMult : null,
+        note: ''
+      });
+      persistPlays();
+      renderPlaysTab();
+      showToast('Saved to My Plays');
+    }
+
+    function saveAllGeneratedLines() {
+      if (state.generatedBatch.length === 0) return;
+      state.generatedBatch.forEach((_, idx) => saveGeneratedLine(idx));
+      switchTab('plays');
+    }
+
+    function setPlaysFilter(f) { state.playsFilter = f; renderPlaysTab(); }
+    function togglePreviewLatest(checked) { state.previewPendingAgainstLatest = checked; renderPlaysTab(); }
+
+    function deleteTicket(id) {
+      state.plays = state.plays.filter(p => p.id !== id);
+      persistPlays();
+      renderPlaysTab();
+      showToast('Ticket removed');
+    }
+
+    // ==================== MODALS ====================
+    function openTicketModal(prefillDate) {
+      state.modalGameId = state.selectedGameId;
+      state.modalMainSelected = [];
+      state.modalBonusSelected = null;
+      state.modalPowerPlay = false;
+      state.modalMegaMult = 2;
+      document.getElementById('modalTicketNote').value = '';
+      document.getElementById('modalValidationMsg').classList.add('hidden');
+      document.getElementById('ticketModal').classList.remove('hidden');
+      renderTicketModalContents(prefillDate);
+    }
+
+    function closeTicketModal() {
+      document.getElementById('ticketModal').classList.add('hidden');
+    }
+
+    function handleModalGameChange(gameId) {
+      state.modalGameId = gameId;
+      state.modalMainSelected = [];
+      state.modalBonusSelected = null;
+      renderTicketModalContents();
+    }
+
+    function renderTicketModalContents(prefillDate) {
+      const game = getGameById(state.modalGameId);
+      document.getElementById('ticketModalSubtitle').textContent =
+        'Pick ' + game.mainCount + ' numbers (1–' + game.mainMax + ')' +
+        (game.bonusMax > 0 ? ' + 1 ' + game.bonusLabel + ' (1–' + game.bonusMax + ')' : '');
+
+      const gSel = document.getElementById('modalGameSelect');
+      gSel.innerHTML = state.games.map(g =>
+        '<option value="' + g.id + '" ' + (g.id === game.id ? 'selected' : '') + '>' + escapeHtml(g.name) + ' ($' + g.ticketPrice + ')</option>'
+      ).join('');
+
+      const dSel = document.getElementById('modalDrawDateSelect');
+      const currentD = prefillDate || dSel.value || game.nextDrawDate;
+      const dOpts = ['<option value="' + game.nextDrawDate + '">Next: ' + game.nextDrawDate + '</option>'];
+      game.draws.slice(0, 20).forEach(d => {
+        dOpts.push('<option value="' + d.date + '">' + d.date + '</option>');
+      });
+      dSel.innerHTML = dOpts.join('');
+      if (Array.from(dSel.options).some(o => o.value === currentD)) dSel.value = currentD;
+
+      updateModalBallGrids();
+
+      const addonWrap = document.getElementById('modalAddonContainer');
+      if (game.id === 'powerball') {
+        addonWrap.innerHTML =
+          '<label class="block text-xs font-medium mb-1" style="color: var(--m3-muted);">Add-on</label>' +
+          '<label class="inline-flex items-center gap-2 text-xs cursor-pointer py-2">' +
+            '<input type="checkbox" ' + (state.modalPowerPlay ? 'checked' : '') + ' onchange="state.modalPowerPlay=this.checked" class="rounded" />' +
+            '<span>Power Play (+$1)</span>' +
+          '</label>';
+      } else if (game.id === 'megamillions') {
+        addonWrap.innerHTML =
+          '<label class="block text-xs font-medium mb-1" style="color: var(--m3-muted);">Ticket multiplier</label>' +
+          '<select onchange="state.modalMegaMult=Number(this.value)" class="w-full px-3 py-2 text-xs font-medium m3-input">' +
+            [2, 3, 4, 5, 10].map(m => '<option value="' + m + '" ' + (state.modalMegaMult === m ? 'selected' : '') + '>' + m + 'X</option>').join('') +
+          '</select>';
+      } else {
+        addonWrap.innerHTML =
+          '<label class="block text-xs font-medium mb-1" style="color: var(--m3-muted);">Ticket cost</label>' +
+          '<div class="text-xs font-semibold py-2">$' + game.ticketPrice.toFixed(2) + '</div>';
+      }
+    }
+
+    function updateModalBallGrids() {
+      const game = getGameById(state.modalGameId);
+      document.getElementById('modalMainCounter').textContent =
+        'Main (' + state.modalMainSelected.length + '/' + game.mainCount + ')';
+
+      const mBtns = [];
+      for (let n = 1; n <= game.mainMax; n++) {
+        const active = state.modalMainSelected.includes(n);
+        const st = active
+          ? 'background-color: var(--m3-primary); color: var(--m3-on-primary);'
+          : 'background-color: var(--m3-tonal); color: var(--m3-ink);';
+        mBtns.push('<button type="button" onclick="toggleModalMainBall(' + n + ')" style="' + st + '" class="py-1.5 rounded-full text-xs font-semibold transition">' + pad2(n) + '</button>');
+      }
+      document.getElementById('modalMainGrid').innerHTML = mBtns.join('');
+
+      const bWrap = document.getElementById('modalBonusWrapper');
+      if (game.bonusMax > 0) {
+        bWrap.classList.remove('hidden');
+        document.getElementById('modalBonusCounter').textContent =
+          game.bonusLabel + ' ball (' + (state.modalBonusSelected ? '#' + pad2(state.modalBonusSelected) : '0/1') + ')';
+        const bBtns = [];
+        for (let b = 1; b <= game.bonusMax; b++) {
+          const active = state.modalBonusSelected === b;
+          const st = active
+            ? 'background-color: var(--m3-nav-pill); color: var(--m3-on-nav-pill);'
+            : 'background-color: var(--m3-tonal); color: var(--m3-ink);';
+          bBtns.push('<button type="button" onclick="selectModalBonusBall(' + b + ')" style="' + st + '" class="py-1.5 rounded-full text-xs font-semibold transition">' + pad2(b) + '</button>');
+        }
+        document.getElementById('modalBonusGrid').innerHTML = bBtns.join('');
+      } else {
+        bWrap.classList.add('hidden');
+      }
+    }
+
+    function toggleModalMainBall(n) {
+      const game = getGameById(state.modalGameId);
+      if (state.modalMainSelected.includes(n)) {
+        state.modalMainSelected = state.modalMainSelected.filter(x => x !== n);
+      } else {
+        if (state.modalMainSelected.length >= game.mainCount) return;
+        state.modalMainSelected.push(n);
+        state.modalMainSelected.sort((a, b) => a - b);
+      }
+      updateModalBallGrids();
+    }
+
+    function selectModalBonusBall(b) {
+      state.modalBonusSelected = state.modalBonusSelected === b ? null : b;
+      updateModalBallGrids();
+    }
+
+    function quickFillModalNumbers() {
+      const game = getGameById(state.modalGameId);
+      const stats = computeGameStats(game, 50);
+      const line = generateSingleLine(game, stats, 'random');
+      state.modalMainSelected = line.main;
+      state.modalBonusSelected = line.bonus;
+      updateModalBallGrids();
+    }
+
+    function clearModalNumbers() {
+      state.modalMainSelected = [];
+      state.modalBonusSelected = null;
+      updateModalBallGrids();
+    }
+
+    function submitModalTicket() {
+      const game = getGameById(state.modalGameId);
+      const errEl = document.getElementById('modalValidationMsg');
+
+      if (state.modalMainSelected.length !== game.mainCount) {
+        errEl.textContent = 'Select ' + game.mainCount + ' main numbers.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (game.bonusMax > 0 && state.modalBonusSelected === null) {
+        errEl.textContent = 'Select 1 ' + game.bonusLabel + ' ball.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const drawDate = document.getElementById('modalDrawDateSelect').value || game.nextDrawDate;
+      const note = document.getElementById('modalTicketNote').value.trim();
+      const pp = game.id === 'powerball' && state.modalPowerPlay;
+      const cost = game.ticketPrice + (pp ? game.addonCost : 0);
+
+      const newTicket = {
+        id: 'play_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        gameId: game.id,
+        drawDate,
+        main: [...state.modalMainSelected],
+        bonus: game.bonusMax > 0 ? state.modalBonusSelected : null,
+        cost,
+        powerPlay: pp,
+        megaMult: game.id === 'megamillions' ? state.modalMegaMult : null,
+        note
+      };
+
+      state.plays.unshift(newTicket);
+      persistPlays();
+      closeTicketModal();
+      switchTab('plays');
+      const checkRes = evaluateTicket(newTicket);
+      showToast(checkRes.status === 'won' ? ('Winner! ' + checkRes.label) : 'Ticket saved');
+    }
+
+    function openDataModal(whichTab) {
+      document.getElementById('dataModal').classList.remove('hidden');
+      document.getElementById('custErrorMsg').classList.add('hidden');
+      document.getElementById('importErrorMsg').classList.add('hidden');
+      document.getElementById('importTargetGameName').textContent = getActiveGame().name;
+      switchDataModalTab(whichTab || 'custom');
+    }
+
+    function closeDataModal() {
+      document.getElementById('dataModal').classList.add('hidden');
+    }
+
+    function switchDataModalTab(which) {
+      const isCust = which === 'custom';
+      document.getElementById('customGamePanel').classList.toggle('hidden', !isCust);
+      document.getElementById('importDrawsPanel').classList.toggle('hidden', isCust);
+      const b1 = document.getElementById('tabBtnCustomGame');
+      const b2 = document.getElementById('tabBtnImportDraws');
+      b1.style.backgroundColor = isCust ? 'var(--m3-card)' : 'transparent';
+      b1.style.color = isCust ? 'var(--m3-ink)' : 'var(--m3-muted)';
+      b2.style.backgroundColor = !isCust ? 'var(--m3-card)' : 'transparent';
+      b2.style.color = !isCust ? 'var(--m3-ink)' : 'var(--m3-muted)';
+    }
+
+    function saveCustomGame() {
+      const name = document.getElementById('custName').value.trim();
+      const jackpot = document.getElementById('custJackpot').value.trim() || 'Varies';
+      const mainCount = Number(document.getElementById('custMainCount').value);
+      const mainMax = Number(document.getElementById('custMainMax').value);
+      const bonusMax = Number(document.getElementById('custBonusMax').value);
+      const price = Number(document.getElementById('custPrice').value) || 2;
+      const errEl = document.getElementById('custErrorMsg');
+
+      if (!name) {
+        errEl.textContent = 'Enter a game name.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (mainCount < 3 || mainCount > 7 || mainMax < mainCount + 2 || mainMax > 99) {
+        errEl.textContent = 'Pick 3–7 main balls and max up to 99.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const id = 'custom_' + Date.now();
+      state.games.push({
+        id,
+        isCustom: true,
+        name,
+        region: 'Custom',
+        accent: '',
+        badgeColor: '',
+        bonusBallClass: 'ball-blue',
+        bonusLabel: bonusMax > 0 ? 'BONUS' : null,
+        mainCount,
+        mainMax,
+        bonusMax: Math.max(0, bonusMax),
+        ticketPrice: price,
+        addonName: null,
+        addonCost: 0,
+        jackpot,
+        jackpotNumeric: 0,
+        cashValue: 'Custom rules',
+        nextDrawDate: '2026-12-09',
+        schedule: 'Custom',
+        jackpotOdds: 'Custom',
+        overallOdds: 'Varies',
+        apiEndpoint: null,
+        sourceLabel: 'Custom Lottery',
+        liveSynced: false,
+        draws: []
+      });
+      persistCustomGames();
+      closeDataModal();
+      selectGame(id);
+      showToast('Added ' + name);
+    }
+
+    function importDrawsFromText() {
+      const raw = document.getElementById('importCsvTextarea').value.trim();
+      const errEl = document.getElementById('importErrorMsg');
+      const game = getActiveGame();
+      if (!raw) {
+        errEl.textContent = 'Paste CSV lines to import.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let added = 0;
+      for (const line of lines) {
+        const cols = line.split(',').map(s => s.trim());
+        if (cols.length < 2) continue;
+        const dateStr = cols[0];
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) continue;
+        const mainNums = cols[1].split(/\s+/).map(Number).filter(n => !Number.isNaN(n) && n >= 1 && n <= game.mainMax);
+        if (mainNums.length !== game.mainCount) continue;
+        const bonusVal = (game.bonusMax > 0 && cols[2]) ? Number(cols[2]) : null;
+        if (game.bonusMax > 0 && (bonusVal === null || Number.isNaN(bonusVal) || bonusVal < 1 || bonusVal > game.bonusMax)) continue;
+
+        if (!game.draws.some(d => d.date === dateStr)) {
+          game.draws.push({ date: dateStr, main: mainNums.sort((a, b) => a - b), bonus: bonusVal, multiplier: null });
+          added++;
+        }
+      }
+
+      if (added === 0) {
+        errEl.textContent = 'Format: YYYY-MM-DD, ' + game.mainCount + ' numbers' + (game.bonusMax > 0 ? ', bonus' : '');
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      game.draws.sort((a, b) => b.date.localeCompare(a.date));
+      if (game.isCustom) persistCustomGames();
+      document.getElementById('importCsvTextarea').value = '';
+      closeDataModal();
+      renderAll();
+      showToast('Imported ' + added + ' draw(s)');
+    }
+
+    function exportPlaysJson() {
+      if (state.plays.length === 0) { showToast('No tickets to export'); return; }
+      const payload = JSON.stringify(state.plays, null, 2);
+      if (window.AndroidExport && typeof window.AndroidExport.saveJson === 'function') {
+        window.AndroidExport.saveJson('lottopulse_my_plays.json', payload);
+        return;
+      }
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'lottopulse_my_plays.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported tickets');
+    }
+
+    function importPlaysJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(String(e.target.result));
+          if (Array.isArray(parsed)) {
+            let count = 0;
+            parsed.forEach(item => {
+              if (item && item.gameId && Array.isArray(item.main)) {
+                state.plays.unshift({
+                  id: item.id || ('play_' + Date.now() + '_' + count),
+                  gameId: item.gameId,
+                  drawDate: item.drawDate || '2026-12-07',
+                  main: item.main.map(Number),
+                  bonus: item.bonus !== undefined && item.bonus !== null ? Number(item.bonus) : null,
+                  cost: Number(item.cost || 2),
+                  powerPlay: Boolean(item.powerPlay),
+                  megaMult: item.megaMult ? Number(item.megaMult) : null,
+                  note: item.note || ''
+                });
+                count++;
+              }
+            });
+            persistPlays();
+            renderPlaysTab();
+            showToast('Imported ' + count + ' ticket(s)');
+          }
+        } catch (err) {
+          showToast('Invalid JSON file');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copied numbers')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Copied numbers'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById('toastContainer');
+      if (!wrap) return;
+      const el = document.createElement('div');
+      el.className = 'px-5 py-2.5 rounded-full text-xs font-medium shadow-lg transition-opacity duration-300';
+      el.style.backgroundColor = '#303030';
+      el.style.color = '#f2f2f2';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 300);
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (localStorage.getItem('lottopulse_pixel_dark') === '1') {
+          document.documentElement.classList.add('pixel-dark');
+          const icon = document.getElementById('themeIcon');
+          if (icon) icon.setAttribute('data-lucide', 'sun');
+        }
+      } catch (e) {}
+      loadSavedState();
+      switchTab('draws');
+      syncAllLiveFeeds(false);
+    });
+  </script>
+</body>
+</html>
